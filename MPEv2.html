@@ -1,0 +1,2716 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BPC-MPE – procvičování</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --primary: #c8102e;
+    --primary-dark: #9e0b23;
+    --blue: #2563eb;
+    --blue-bg: #eff6ff;
+    --blue-border: #bfdbfe;
+    --green: #16a34a;
+    --green-bg: #f0fdf4;
+    --green-border: #bbf7d0;
+    --red: #dc2626;
+    --red-bg: #fef2f2;
+    --red-border: #fecaca;
+    --amber-bg: #fffbeb;
+    --amber-border: #fde68a;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #cbd5e1;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  header { background: #1e293b; color: #fff; padding: 14px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 4px solid var(--primary); position: sticky; top: 0; z-index: 50; }
+  header .brand { display: flex; align-items: center; gap: 12px; }
+  .vut-badge { background: var(--primary); color: #fff; font-weight: 800; padding: 4px 10px; border-radius: 4px; letter-spacing: 0.5px; font-size: 0.9rem; }
+  header h1 { margin: 0; font-size: 1.08rem; font-weight: 600; }
+  .header-stats { display: flex; align-items: center; gap: 12px; font-size: 0.9rem; color: #cbd5e1; }
+  .container { max-width: 980px; margin: 24px auto; padding: 0 16px 60px; }
+  .panel { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 22px; box-shadow: 0 2px 6px rgba(15,23,42,0.05); margin-bottom: 20px; }
+  h2 { margin-top: 0; font-size: 1.3rem; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .option-group label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.92rem; }
+  select, input[type="text"] { width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.95rem; background: #fff; color: var(--text); }
+  select:focus, input[type="text"]:focus { outline: 2px solid var(--blue); border-color: var(--blue); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 18px; border: none; border-radius: 7px; font-size: 0.94rem; font-weight: 600; cursor: pointer; transition: background 0.15s, transform 0.05s; }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+  .btn-blue { background: var(--blue); color: #fff; }
+  .btn-blue:hover:not(:disabled) { background: #1d4ed8; }
+  .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+  .btn-outline:hover:not(:disabled) { background: #f8fafc; }
+  .btn-sm { padding: 6px 12px; font-size: 0.84rem; }
+
+  .quiz-nav-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+  .nav-dot { width: 32px; height: 32px; border-radius: 6px; border: 1px solid var(--border); background: #fff; font-size: 0.82rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .nav-dot.active { border: 2px solid var(--blue); background: var(--blue-bg); color: var(--blue); }
+  .nav-dot.answered { background: #e2e8f0; }
+  .nav-dot.correct { background: var(--green-bg); border-color: var(--green); color: var(--green); }
+  .nav-dot.wrong { background: var(--red-bg); border-color: var(--red); color: var(--red); }
+
+  .q-meta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #e2e8f0; }
+  .q-cat { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; color: var(--blue); background: var(--blue-bg); padding: 3px 9px; border-radius: 999px; }
+  .q-multi-tag { font-size: 0.76rem; font-weight: 700; color: #92400e; background: var(--amber-bg); border: 1px solid var(--amber-border); padding: 2px 8px; border-radius: 999px; }
+  .q-num { font-weight: 700; color: var(--muted); font-size: 0.9rem; }
+  .q-text { font-size: 1.08rem; font-weight: 600; margin-bottom: 16px; }
+  .q-figure { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin-bottom: 16px; text-align: center; overflow-x: auto; }
+
+  .choices { display: flex; flex-direction: column; gap: 9px; }
+  .choice-item { display: flex; align-items: flex-start; gap: 10px; padding: 11px 14px; border: 1px solid var(--border); border-radius: 8px; background: #fff; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+  .choice-item:hover { background: #f8fafc; border-color: #94a3b8; }
+  .choice-item.selected { background: var(--blue-bg); border-color: var(--blue); }
+  .choice-item.correct-ans { background: var(--green-bg); border-color: var(--green); }
+  .choice-item.wrong-ans { background: var(--red-bg); border-color: var(--red); }
+  .choice-item input { margin-top: 4px; transform: scale(1.15); cursor: pointer; }
+
+  .fill-body { line-height: 2.25; font-size: 1rem; background: var(--blue-bg); border: 1px solid var(--blue-border); padding: 16px; border-radius: 8px; }
+  .inline-input { display: inline-block !important; width: auto !important; min-width: 130px; padding: 4px 8px !important; margin: 0 4px; font-weight: 600; }
+  .inline-select { display: inline-block !important; width: auto !important; padding: 4px 8px !important; margin: 0 4px; font-weight: 600; }
+  .field-ok { border: 2px solid var(--green) !important; background: var(--green-bg) !important; }
+  .field-bad { border: 2px solid var(--red) !important; background: var(--red-bg) !important; }
+
+  .match-list { display: flex; flex-direction: column; gap: 10px; }
+  .match-row { display: grid; grid-template-columns: minmax(150px, 1fr) minmax(210px, 1.3fr); gap: 12px; align-items: center; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; }
+  @media (max-width: 600px) { .match-row { grid-template-columns: 1fr; } }
+
+  .dnd-hint { font-size: 0.85rem; color: var(--muted); margin-bottom: 10px; }
+  .dnd-pool { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; background: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 8px; min-height: 60px; justify-content: center; margin-top: 12px; }
+  .dnd-tile { padding: 6px 10px; background: #fff; border: 2px solid #94a3b8; border-radius: 6px; cursor: grab; user-select: none; font-weight: 600; font-size: 0.92rem; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  .dnd-tile:hover { border-color: var(--blue); }
+  .dnd-tile.active-pick { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(200,16,46,0.25); transform: scale(1.04); }
+  .drop-zone { border: 2px dashed #64748b; border-radius: 6px; background: rgba(255,255,255,0.9); min-width: 72px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 3px; cursor: pointer; vertical-align: middle; }
+  .drop-zone.drag-over { background: var(--blue-bg); border-color: var(--blue); }
+  .drop-zone.filled { border-style: solid; border-color: var(--blue); background: #fff; }
+  .drop-zone.zone-ok { border: 2px solid var(--green) !important; background: var(--green-bg) !important; }
+  .drop-zone.zone-bad { border: 2px solid var(--red) !important; background: var(--red-bg) !important; }
+
+  .diagram-wrap { position: relative; display: inline-block; max-width: 100%; }
+.bh-overlay-zone { position: absolute; transform: translate(-50%, -50%); min-width: 160px; min-height: 32px; font-size: 0.78rem; }  .orbital-slots { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; padding: 12px; border: 1px solid #94a3b8; background: #fff; border-radius: 8px; }
+  .orbital-slot-wrap { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .orbital-slot-label { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
+  .card-grid-dnd { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  .card-drop-box { border: 1px solid var(--border); border-radius: 8px; padding: 10px; background: #f8fafc; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+  .card-drop-box .box-title { font-weight: 700; font-size: 0.88rem; min-height: 2.2em; display: flex; align-items: center; }
+  .formula-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; font-size: 1.35rem; font-weight: 700; padding: 16px; background: #fff; border: 1px solid var(--border); border-radius: 8px; }
+
+  .feedback-box { margin-top: 16px; padding: 14px 16px; border-radius: 8px; border: 1px solid var(--amber-border); background: var(--amber-bg); font-size: 0.94rem; }
+  .feedback-box.ok { background: var(--green-bg); border-color: var(--green-border); color: #14532d; }
+  .feedback-box.bad { background: var(--red-bg); border-color: var(--red-border); color: #7f1d1d; }
+  .note-box { margin-top: 10px; padding: 10px 14px; border-radius: 8px; border: 1px solid #f59e0b; background: #fef3c7; color: #78350f; font-size: 0.88rem; }
+
+  .actions-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-top: 20px; padding-top: 16px; border-top: 1px solid #e2e8f0; }
+  .hidden { display: none !important; }
+  .badge-wrong { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+  .score-big { font-size: 2.4rem; font-weight: 800; color: var(--primary); }
+  .kbd-hint { font-size: 0.78rem; color: var(--muted); margin-top: 8px; }
+  .browser-card { border: 1px solid var(--border); border-radius: 8px; padding: 14px; margin-bottom: 10px; background: #fff; }
+  .browser-ans { margin-top: 8px; padding: 8px 12px; background: var(--green-bg); border-left: 4px solid var(--green); border-radius: 4px; font-size: 0.92rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="vut-badge">VUT BPC-MPE</span>
+    <h1>Materiály pro elektrotechniku v2 </h1>
+  </div>
+  <div class="header-stats">
+    <span id="hdrProgress">Připraveno 142 otázek</span>
+    <span id="hdrTimer" class="hidden">⏱ 00:00</span>
+    <button class="btn btn-outline btn-sm" id="btnBackMenu" onclick="goHome()" style="display:none">🏠 Menu</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- HOME SCREEN -->
+   
+  <div id="homeScreen" class="panel">
+    <h2>Nastavení procvičování</h2>
+    Kompletní databáze <strong id="totalQCount">142</strong> unikátních otázek
+
+    <div class="grid-2" style="margin-bottom:18px;">
+      <div class="option-group">
+        <label for="selCategory">Tematický okruh</label>
+        <select id="selCategory"></select>
+      </div>
+
+      <div class="option-group">
+        <label for="selCount">Počet a výběr otázek</label>
+        <select id="selCount">
+          <option value="30">Náhodných 30 otázek (simulace testu)</option>
+          <option value="ALL">Všechny otázky z okruhu (zamíchané)</option>
+          <option value="ALL_SEQ">Všechny otázky z okruhu (popořadě)</option>
+          <option value="DND">Pouze interaktivní / obrázkové úlohy</option>
+          <option value="WEAK">Nejslabší otázky (vyžadují 2 trefy v řadě) (<span id="weakCountLbl">0</span>)</option>
+        </select>
+      </div>
+
+      <div class="option-group">
+        <label for="selMode">Způsob kontroly</label>
+        <select id="selMode">
+          <option value="instant">Procvičování (okamžitá kontrola po každé otázce)</option>
+          <option value="exam">Zkouška nanečisto (vyhodnocení až na konci)</option>
+        </select>
+      </div>
+
+      <div class="option-group">
+        <label>Pokrok</label>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding-top:4px;">
+          <span id="statsSummary" style="font-size:0.88rem; color:var(--muted);">Zatím bez záznamů</span>
+          <input type="file" id="importFile" accept=".json" class="hidden" onchange="importProgress(event)">
+          <button class="btn btn-outline btn-sm" onclick="clearWrongHistory()">🗑 Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex; gap:12px; flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="startQuiz()">▶ Spustit test</button>
+      <button class="btn btn-blue" onclick="openBrowser()">📖 Prohlížet všechny otázky a hledat</button>
+    </div>
+  </div>
+
+  <!-- BROWSER SCREEN -->
+  <div id="browserScreen" class="panel hidden">
+    <h2>Přehled databáze</h2>
+    <div class="grid-2" style="margin-bottom:14px;">
+      <input type="text" id="browserSearch" placeholder="Hledat text (např. Fermi, piezoelektrický, Bloch...)" oninput="renderBrowser()">
+      <select id="browserCat" onchange="renderBrowser()"></select>
+    </div>
+    <div id="browserCount" style="font-size:0.88rem; color:var(--muted); margin-bottom:10px;"></div>
+    <div id="browserList"></div>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div id="quizScreen" class="hidden">
+    <div class="panel" style="padding:14px 16px;">
+      <div id="quizNav" class="quiz-nav-grid"></div>
+    </div>
+    <div class="panel" id="questionCard"></div>
+  </div>
+
+  <!-- SUMMARY SCREEN -->
+  <div id="summaryScreen" class="panel hidden">
+    <h2>Výsledek testu</h2>
+    <div style="display:flex; align-items:baseline; gap:16px; flex-wrap:wrap; margin-bottom:16px;">
+      <div class="score-big" id="sumPercent">0 %</div>
+      <div id="sumPoints" style="font-size:1.1rem; font-weight:600; color:var(--muted);"></div>
+    </div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:22px;">
+      <button class="btn btn-primary" onclick="startQuiz()">🔄 Nový pokus (stejné nastavení)</button>
+      <button class="btn btn-blue" id="btnRetryWrong" onclick="retryCurrentWrong()">🎯 Procvičit chyby z tohoto testu</button>
+      <button class="btn btn-outline" onclick="goHome()">🏠 Zpět do menu</button>
+    </div>
+    <h3>Přehled otázek</h3>
+    <div id="summaryList" class="choices"></div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// SVG GENERÁTORY
+// ============================================================
+function svgOrbitalTile(type, colorType) {
+  const bg = colorType === 'b' ? '#bdd2ec' : colorType === 'g' ? '#d9d9d9' : '#ffffff';
+  const baseLetter = type[0], sup = type.length > 1 ? type[1] : '';
+  let arrows = '';
+  if (sup === '1') {
+    arrows = `<line x1="21" y1="30" x2="21" y2="10" stroke="#111" stroke-width="2"/><polyline points="17,15 21,10 25,15" fill="none" stroke="#111" stroke-width="2"/>`;
+  } else if (sup === '2') {
+    arrows = `<line x1="16" y1="30" x2="16" y2="10" stroke="#111" stroke-width="2"/><polyline points="12,15 16,10 20,15" fill="none" stroke="#111" stroke-width="2"/>
+              <line x1="26" y1="10" x2="26" y2="30" stroke="#111" stroke-width="2"/><polyline points="22,25 26,30 30,25" fill="none" stroke="#111" stroke-width="2"/>`;
+  }
+  return `<svg width="42" height="58" viewBox="0 0 42 58" xmlns="http://www.w3.org/2000/svg">
+    <rect x="1" y="1" width="40" height="56" fill="${bg}" stroke="#475569" stroke-width="1.5"/>
+    <rect x="6" y="6" width="30" height="28" fill="#fff" stroke="#111" stroke-width="1.4"/>
+    ${arrows}
+    <text x="21" y="50" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#111">${baseLetter}<tspan dy="-5" font-size="10">${sup}</tspan></text>
+  </svg>`;
+}
+
+function svgDislocation() {
+  return `<svg width="340" height="210" viewBox="0 0 340 210" xmlns="http://www.w3.org/2000/svg">
+    <defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#111"/></marker></defs>
+    <polygon points="40,70 190,20 310,60 160,110" fill="#f8fafc" stroke="#111" stroke-width="1.5"/>
+    <polygon points="40,70 160,110 160,180 40,140" fill="#e2e8f0" stroke="#111" stroke-width="1.5"/>
+    <polygon points="160,110 310,60 310,130 160,180" fill="#cbd5e1" stroke="#111" stroke-width="1.5"/>
+    <g stroke="#64748b" stroke-width="0.9">
+      <line x1="70" y1="60" x2="190" y2="100"/><line x1="100" y1="50" x2="220" y2="90"/>
+      <line x1="130" y1="40" x2="250" y2="80"/><line x1="160" y1="30" x2="280" y2="70"/>
+      <line x1="64" y1="78" x2="214" y2="28"/><line x1="88" y1="86" x2="238" y2="36"/>
+      <line x1="112" y1="94" x2="262" y2="44"/><line x1="136" y1="102" x2="286" y2="52"/>
+    </g>
+    <polygon points="112,94 112,78 168,59 168,75" fill="#fff" stroke="#111" stroke-width="1.6"/>
+    <line x1="112" y1="94" x2="112" y2="164" stroke="#111" stroke-width="1.8"/>
+    <line x1="168" y1="59" x2="168" y2="128" stroke="#111" stroke-width="1.4" stroke-dasharray="3,3"/>
+    <line x1="112" y1="164" x2="168" y2="128" stroke="#111" stroke-width="1.4" stroke-dasharray="3,3"/>
+    <text x="173" y="60" font-size="12" font-weight="700">A</text><text x="98" y="88" font-size="12" font-weight="700">B</text>
+    <text x="98" y="166" font-size="12" font-weight="700">C</text><text x="174" y="132" font-size="12" font-weight="700">D</text>
+    <text x="58" y="176" font-size="15" font-weight="700">b</text>
+    <line x1="60" y1="162" x2="66" y2="162" stroke="#111" stroke-width="1.2" marker-end="url(#arr)"/>
+    <line x1="76" y1="182" x2="76" y2="158" stroke="#111" stroke-width="2" marker-end="url(#arr)"/>
+    <line x1="104" y1="98" x2="104" y2="76" stroke="#111" stroke-width="2" marker-end="url(#arr)"/>
+  </svg>`;
+}
+
+function svgCrystalCell(kind) {
+  const W = 138, H = 126;
+  if (kind === 'hex') {
+    // Klasický šestiboký hranol s vyznačeným základním kosočtvercem (120°) a středy podstav
+    const top = [[33,34],[50,23],[88,23],[105,34],[88,45],[50,45]];
+    const bot = [[33,94],[50,83],[88,83],[105,94],[88,105],[50,105]];
+    const pts = (arr) => arr.map(p => p.join(',')).join(' ');
+    const dots = [...top, [69,34], ...bot, [69,94]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="2.7" fill="#111"/>`).join('');
+    return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+      <text x="69" y="11" font-size="9.2" font-weight="700" text-anchor="middle" fill="#334155">a=b≠c, α=β=90°, γ=120°</text>
+      <polygon points="${pts(top)}" fill="none" stroke="#111" stroke-width="1.35"/>
+      <line x1="69" y1="34" x2="33" y2="34" stroke="#94a3b8" stroke-width="1"/><line x1="69" y1="34" x2="88" y2="23" stroke="#94a3b8" stroke-width="1"/>
+      <line x1="69" y1="34" x2="88" y2="45" stroke="#94a3b8" stroke-width="1"/><line x1="69" y1="34" x2="50" y2="23" stroke="#94a3b8" stroke-width="1"/>
+      <line x1="69" y1="34" x2="50" y2="45" stroke="#94a3b8" stroke-width="1"/><line x1="69" y1="34" x2="105" y2="34" stroke="#94a3b8" stroke-width="1"/>
+      <polyline points="33,94 50,105 88,105 105,94" fill="none" stroke="#111" stroke-width="1.35"/>
+      <polyline points="33,94 50,83 88,83 105,94" fill="none" stroke="#111" stroke-width="1.1" stroke-dasharray="3,2"/>
+      <line x1="33" y1="34" x2="33" y2="94" stroke="#111" stroke-width="1.35"/><line x1="50" y1="45" x2="50" y2="105" stroke="#111" stroke-width="1.35"/>
+      <line x1="88" y1="45" x2="88" y2="105" stroke="#111" stroke-width="1.35"/><line x1="105" y1="34" x2="105" y2="94" stroke="#111" stroke-width="1.35"/>
+      <line x1="50" y1="23" x2="50" y2="83" stroke="#111" stroke-width="1.05" stroke-dasharray="3,2"/>
+      <line x1="88" y1="23" x2="88" y2="83" stroke="#111" stroke-width="1.05" stroke-dasharray="3,2"/>
+      <line x1="69" y1="34" x2="69" y2="94" stroke="#94a3b8" stroke-width="1" stroke-dasharray="2,2"/>
+      ${dots}
+      <text x="69" y="118" font-size="11" font-style="italic" text-anchor="middle">a</text>
+      <text x="112" y="68" font-size="11" font-style="italic">c</text>
+    </svg>`;
+  }
+
+  const isTet = kind.startsWith('tet');
+  // Čtverečná je úzká a vysoká (a=b<c), Kosočtverečná je široká a nižší (a≠b≠c)
+  const x0 = isTet ? 40 : 24, w = isTet ? 42 : 70, dx = isTet ? 18 : 22, dy = -12, yTop = 30, h = isTet ? 68 : 46;
+  const x1 = x0 + w, yBot = yTop + h;
+  const pts = [[x0,yTop],[x1,yTop],[x1+dx,yTop+dy],[x0+dx,yTop+dy],[x0,yBot],[x1,yBot],[x1+dx,yBot+dy],[x0+dx,yBot+dy]];
+  const diag = (a,b,c,d) => `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#94a3b8" stroke-width="0.95"/><line x1="${c[0]}" y1="${c[1]}" x2="${d[0]}" y2="${d[1]}" stroke="#94a3b8" stroke-width="0.95"/>`;
+  let extra = '';
+  if (kind === 'tet_i' || kind === 'ort_i') {
+    extra = diag(pts[0],pts[6],pts[1],pts[7]) + `<circle cx="${(x0+x1+dx)/2}" cy="${(yTop+yBot+dy)/2}" r="3.8" fill="#c8102e"/>`;
+  } else if (kind === 'ort_c') {
+    extra = diag(pts[0],pts[2],pts[1],pts[3]) + diag(pts[4],pts[6],pts[5],pts[7]) +
+      `<circle cx="${(x0+x1+dx)/2}" cy="${yTop+dy/2}" r="3.5" fill="#c8102e"/><circle cx="${(x0+x1+dx)/2}" cy="${yBot+dy/2}" r="3.5" fill="#c8102e"/>`;
+  } else if (kind === 'ort_f') {
+    extra = diag(pts[0],pts[2],pts[1],pts[3]) + diag(pts[4],pts[6],pts[5],pts[7]) + diag(pts[0],pts[5],pts[1],pts[4]) + diag(pts[1],pts[6],pts[2],pts[5]);
+    const faces = [[(x0+x1+dx)/2,yTop+dy/2],[(x0+x1+dx)/2,yBot+dy/2],[(x0+x1)/2,(yTop+yBot)/2],[(x0+x1)/2+dx,(yTop+yBot)/2+dy],[x0+dx/2,(yTop+yBot+dy)/2],[x1+dx/2,(yTop+yBot+dy)/2]];
+    extra += faces.map(f => `<circle cx="${f[0]}" cy="${f[1]}" r="3.4" fill="#c8102e"/>`).join('');
+  }
+  const dots = pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="2.8" fill="#111"/>`).join('');
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+    <text x="69" y="11" font-size="9.6" font-weight="700" text-anchor="middle" fill="#334155">${isTet ? 'a=b≠c, α=β=γ=90°' : 'a≠b≠c, α=β=γ=90°'}</text>
+    <polygon points="${x0},${yTop} ${x1},${yTop} ${x1+dx},${yTop+dy} ${x0+dx},${yTop+dy}" fill="none" stroke="#111" stroke-width="1.35"/>
+    <polyline points="${x0},${yBot} ${x1},${yBot} ${x1+dx},${yBot+dy}" fill="none" stroke="#111" stroke-width="1.35"/>
+    <polyline points="${x0},${yBot} ${x0+dx},${yBot+dy} ${x1+dx},${yBot+dy}" fill="none" stroke="#111" stroke-width="1.05" stroke-dasharray="3,2"/>
+    <line x1="${x0}" y1="${yTop}" x2="${x0}" y2="${yBot}" stroke="#111" stroke-width="1.35"/><line x1="${x1}" y1="${yTop}" x2="${x1}" y2="${yBot}" stroke="#111" stroke-width="1.35"/>
+    <line x1="${x1+dx}" y1="${yTop+dy}" x2="${x1+dx}" y2="${yBot+dy}" stroke="#111" stroke-width="1.35"/><line x1="${x0+dx}" y1="${yTop+dy}" x2="${x0+dx}" y2="${yBot+dy}" stroke="#111" stroke-width="1.05" stroke-dasharray="3,2"/>
+    ${extra}${dots}
+    <text x="${(x0+x1)/2}" y="${yBot+14}" font-size="11" font-style="italic" text-anchor="middle">${isTet ? 'a' : 'b'}</text>
+    <text x="${x0-10}" y="${yBot-2}" font-size="11" font-style="italic">a</text><text x="${x1+dx+6}" y="${(yTop+yBot)/2+dy/2}" font-size="11" font-style="italic">c</text>
+  </svg>`;
+}
+
+function svgCrystalCellExtra(kind) {
+  const W = 138, H = 126;
+  const diag = (a,b,c,d) => `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#94a3b8" stroke-width="0.95"/><line x1="${c[0]}" y1="${c[1]}" x2="${d[0]}" y2="${d[1]}" stroke="#94a3b8" stroke-width="0.95"/>`;
+
+  if (kind === 'tri') {
+    // Pravý klence (rhombohedron): T, 3 horní, 3 dolní, B
+    const T = [69, 20], e1 = [-25, 25], e2 = [25, 25], e3 = [0, 17];
+    const add = (a,b) => [a[0]+b[0], a[1]+b[1]];
+    const U1 = add(T,e1), U2 = add(T,e2), U3 = add(T,e3);
+    const L1 = add(U2,e3), L2 = add(U1,e3), L3 = add(U1,e2), B = add(L3,e3);
+    const pts = [T,U1,U2,U3,L1,L2,L3,B];
+    const solid = [[T,U1],[T,U2],[U1,L3],[U2,L3],[U1,L2],[U2,L1],[L1,B],[L2,B],[L3,B]]
+      .map(s => `<line x1="${s[0][0]}" y1="${s[0][1]}" x2="${s[1][0]}" y2="${s[1][1]}" stroke="#111" stroke-width="1.35"/>`).join('');
+    const dash = [[T,U3],[U3,L1],[U3,L2]]
+      .map(s => `<line x1="${s[0][0]}" y1="${s[0][1]}" x2="${s[1][0]}" y2="${s[1][1]}" stroke="#111" stroke-width="1.05" stroke-dasharray="3,2"/>`).join('');
+    return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+      <text x="69" y="11" font-size="9.4" font-weight="700" text-anchor="middle" fill="#334155">a=b=c, α=β=γ≠90°</text>
+      ${dash}${solid}${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.8" fill="#111"/>`).join('')}
+      <text x="50" y="31" font-size="10.5" font-style="italic">a</text><text x="84" y="31" font-size="10.5" font-style="italic">a</text>
+    </svg>`;
+  }
+
+  let pts, title = '', extra = '';
+  if (kind.startsWith('cub')) {
+    title = 'a=b=c, α=β=γ=90°';
+    const x0 = 34, w = 52, dx = 18, dy = -16, yTop = 34, h = 52, x1 = x0+w, yBot = yTop+h;
+    pts = [[x0,yTop],[x1,yTop],[x1+dx,yTop+dy],[x0+dx,yTop+dy],[x0,yBot],[x1,yBot],[x1+dx,yBot+dy],[x0+dx,yBot+dy]];
+    if (kind === 'cub_i') extra = diag(pts[0],pts[6],pts[1],pts[7]) + `<circle cx="${(x0+x1+dx)/2}" cy="${(yTop+yBot+dy)/2}" r="3.8" fill="#c8102e"/>`;
+    if (kind === 'cub_f') {
+      extra = diag(pts[0],pts[2],pts[1],pts[3]) + diag(pts[4],pts[6],pts[5],pts[7]) + diag(pts[0],pts[5],pts[1],pts[4]) + diag(pts[1],pts[6],pts[2],pts[5]);
+      const faces = [[(x0+x1+dx)/2,yTop+dy/2],[(x0+x1+dx)/2,yBot+dy/2],[(x0+x1)/2,(yTop+yBot)/2],[(x0+x1)/2+dx,(yTop+yBot)/2+dy],[x0+dx/2,(yTop+yBot+dy)/2],[x1+dx/2,(yTop+yBot+dy)/2]];
+      extra += faces.map(f => `<circle cx="${f[0]}" cy="${f[1]}" r="3.4" fill="#c8102e"/>`).join('');
+    }
+  } else if (kind.startsWith('mon')) {
+    title = 'a≠b≠c, α=γ=90°≠β';
+    const x0 = 36, w = 58, dx = 20, dy = -12, yTop = 32, h = 52, slant = 16;
+    pts = [[x0,yTop],[x0+w,yTop],[x0+w+dx,yTop+dy],[x0+dx,yTop+dy],[x0-slant,yTop+h],[x0+w-slant,yTop+h],[x0+w+dx-slant,yTop+h+dy],[x0+dx-slant,yTop+h+dy]];
+    if (kind === 'mon_c') {
+      extra = diag(pts[0],pts[2],pts[1],pts[3]) + diag(pts[4],pts[6],pts[5],pts[7]) +
+        `<circle cx="${(pts[0][0]+pts[2][0])/2}" cy="${(pts[0][1]+pts[2][1])/2}" r="3.5" fill="#c8102e"/>` +
+        `<circle cx="${(pts[4][0]+pts[6][0])/2}" cy="${(pts[4][1]+pts[6][1])/2}" r="3.5" fill="#c8102e"/>`;
+    }
+  } else { // tric
+    title = 'a≠b≠c, α≠β≠γ≠90°';
+    const O = [36, 30], ea = [54, 10], eb = [22, -13], ec = [-14, 52];
+    const add = (a,b) => [a[0]+b[0], a[1]+b[1]];
+    pts = [O, add(O,ea), add(add(O,ea),eb), add(O,eb), add(O,ec), add(add(O,ea),ec), add(add(add(O,ea),eb),ec), add(add(O,eb),ec)];
+  }
+
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+    <text x="69" y="11" font-size="9.4" font-weight="700" text-anchor="middle" fill="#334155">${title}</text>
+    <polygon points="${pts[0]} ${pts[1]} ${pts[2]} ${pts[3]}" fill="none" stroke="#111" stroke-width="1.35"/>
+    <polyline points="${pts[4]} ${pts[5]} ${pts[6]}" fill="none" stroke="#111" stroke-width="1.35"/>
+    <polyline points="${pts[4]} ${pts[7]} ${pts[6]}" fill="none" stroke="#111" stroke-width="1.05" stroke-dasharray="3,2"/>
+    <line x1="${pts[0][0]}" y1="${pts[0][1]}" x2="${pts[4][0]}" y2="${pts[4][1]}" stroke="#111" stroke-width="1.35"/>
+    <line x1="${pts[1][0]}" y1="${pts[1][1]}" x2="${pts[5][0]}" y2="${pts[5][1]}" stroke="#111" stroke-width="1.35"/>
+    <line x1="${pts[2][0]}" y1="${pts[2][1]}" x2="${pts[6][0]}" y2="${pts[6][1]}" stroke="#111" stroke-width="1.35"/>
+    <line x1="${pts[3][0]}" y1="${pts[3][1]}" x2="${pts[7][0]}" y2="${pts[7][1]}" stroke="#111" stroke-width="1.05" stroke-dasharray="3,2"/>
+    ${extra}${pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="2.8" fill="#111"/>`).join('')}
+  </svg>`;
+}
+
+function svgCrystalCellExtra(kind) {
+  const W = 132, H = 120;
+  let x0 = 32, w = 54, h = 54, dx = 22, dy = -18, slantX = 0, title = '';
+  if (kind.startsWith('cub')) title = 'a=b=c, α=β=γ=90°';
+  else if (kind === 'tri') { title = 'a=b=c, α=β=γ≠90°'; slantX = 12; dx = 20; dy = -16; }
+  else if (kind.startsWith('mon')) { title = 'a≠b≠c, α=γ=90°≠β'; w = 56; h = 52; slantX = 14; }
+  else if (kind === 'tric') { title = 'a≠b≠c, α≠β≠γ≠90°'; w = 52; h = 50; slantX = 16; dx = 26; dy = -12; }
+  const yTop = 32, yBot = yTop + h, bx0 = x0 - slantX, bx1 = bx0 + w, tx0 = x0, tx1 = x0 + w;
+  const pts = [[tx0,yTop],[tx1,yTop],[tx1+dx,yTop+dy],[tx0+dx,yTop+dy],[bx0,yBot],[bx1,yBot],[bx1+dx,yBot+dy],[bx0+dx,yBot+dy]];
+  let extra = '';
+  if (kind === 'cub_i') {
+    extra = `<line x1="${tx0}" y1="${yTop}" x2="${bx1+dx}" y2="${yBot+dy}" stroke="#94a3b8" stroke-width="1"/><circle cx="${(tx0+bx1+dx)/2}" cy="${(yTop+yBot+dy)/2}" r="3.8" fill="#c8102e"/>`;
+  } else if (kind === 'cub_f') {
+    const faces = [[(tx0+tx1+dx)/2,yTop+dy/2],[(bx0+bx1+dx)/2,yBot+dy/2],[(tx0+bx1)/2,(yTop+yBot)/2],[(tx0+bx1)/2+dx,(yTop+yBot)/2+dy],[(tx0+bx0+dx)/2,(yTop+yBot+dy)/2],[(tx1+bx1+dx)/2,(yTop+yBot+dy)/2]];
+    extra = faces.map(f => `<circle cx="${f[0]}" cy="${f[1]}" r="3.4" fill="#c8102e"/>`).join('');
+  } else if (kind === 'mon_c') {
+    extra = `<circle cx="${(tx0+tx1+dx)/2}" cy="${yTop+dy/2}" r="3.5" fill="#c8102e"/><circle cx="${(bx0+bx1+dx)/2}" cy="${yBot+dy/2}" r="3.5" fill="#c8102e"/>`;
+  }
+  const dots = pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="2.8" fill="#111"/>`).join('');
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+    <text x="66" y="11" font-size="9.2" font-weight="700" text-anchor="middle" fill="#334155">${title}</text>
+    <polygon points="${tx0},${yTop} ${tx1},${yTop} ${tx1+dx},${yTop+dy} ${tx0+dx},${yTop+dy}" fill="none" stroke="#111" stroke-width="1.3"/>
+    <polygon points="${bx0},${yBot} ${bx1},${yBot} ${bx1+dx},${yBot+dy} ${bx0+dx},${yBot+dy}" fill="none" stroke="#111" stroke-width="1.1" stroke-dasharray="3,2"/>
+    <line x1="${bx0}" y1="${yBot}" x2="${bx1}" y2="${yBot}" stroke="#111" stroke-width="1.3"/><line x1="${bx1}" y1="${yBot}" x2="${bx1+dx}" y2="${yBot+dy}" stroke="#111" stroke-width="1.3"/>
+    <line x1="${tx0}" y1="${yTop}" x2="${bx0}" y2="${yBot}" stroke="#111" stroke-width="1.3"/><line x1="${tx1}" y1="${yTop}" x2="${bx1}" y2="${yBot}" stroke="#111" stroke-width="1.3"/>
+    <line x1="${tx1+dx}" y1="${yTop+dy}" x2="${bx1+dx}" y2="${yBot+dy}" stroke="#111" stroke-width="1.3"/><line x1="${tx0+dx}" y1="${yTop+dy}" x2="${bx0+dx}" y2="${yBot+dy}" stroke="#111" stroke-width="1.1" stroke-dasharray="3,2"/>
+    ${extra}${dots}
+  </svg>`;
+}
+
+function svgPointDefect(kind) {
+  let els = '';
+  for (let r = 0; r < 3; r++) els += `<line x1="22" y1="${22+r*28}" x2="106" y2="${22+r*28}" stroke="#cbd5e1" stroke-width="1"/>`;
+  for (let c = 0; c < 4; c++) els += `<line x1="${22+c*28}" y1="22" x2="${22+c*28}" y2="78" stroke="#cbd5e1" stroke-width="1"/>`;
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) {
+    const x = 22 + c * 28, y = 22 + r * 28, isIonic = (kind === 'frenkel' || kind === 'schottky'), sign = (r + c) % 2 === 0;
+    if ((kind === 'vac' || kind === 'frenkel') && r === 1 && c === 1) els += `<circle cx="${x}" cy="${y}" r="7" fill="#fff" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="3,2"/>`;
+    else if (kind === 'schottky' && r === 1 && (c === 1 || c === 2)) els += `<circle cx="${x}" cy="${y}" r="7" fill="#fff" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="3,2"/>`;
+    else if (kind === 'subst' && r === 1 && c === 2) els += `<circle cx="${x}" cy="${y}" r="9" fill="#2563eb" stroke="#111"/>`;
+    else {
+      els += `<circle cx="${x}" cy="${y}" r="7" fill="${isIonic?(sign?'#64748b':'#cbd5e1'):'#94a3b8'}" stroke="#111"/>`;
+      if (isIonic) els += `<text x="${x}" y="${y+3}" font-size="9" text-anchor="middle" font-weight="700">${sign?'+':'-'}</text>`;
+    }
+  }
+  if (kind === 'inter') els += `<circle cx="64" cy="36" r="5.5" fill="#c8102e" stroke="#111"/>`;
+  else if (kind === 'frenkel') els += `<circle cx="64" cy="36" r="5" fill="#c8102e" stroke="#111"/><path d="M 50,50 Q 55,40 60,39" fill="none" stroke="#c8102e" stroke-width="1.5"/>`;
+  return `<svg width="128" height="100" viewBox="0 0 128 100" xmlns="http://www.w3.org/2000/svg" style="background:#fff;border-radius:4px;">${els}</svg>`;
+}
+
+function svgPlane(idx) {
+  let poly = '', labels = '';
+  if (idx === '(111)') {
+    poly = `<polygon points="24,104 108,84 48,24" fill="rgba(148,163,184,0.45)" stroke="#111" stroke-width="2"/>`;
+    labels = `<text x="30" y="92" font-size="11" font-style="italic">a</text><text x="72" y="80" font-size="11" font-style="italic">b</text><text x="53" y="56" font-size="11" font-style="italic">c</text>`;
+  } else if (idx === '(112)') poly = `<polygon points="24,104 108,84 48,54" fill="rgba(148,163,184,0.45)" stroke="#111" stroke-width="2"/>`;
+  else if (idx === '(100)') poly = `<polygon points="24,44 84,44 84,104 24,104" fill="rgba(148,163,184,0.45)" stroke="#111" stroke-width="2"/>`;
+  else if (idx === '(110)') poly = `<polygon points="24,44 108,24 108,84 24,104" fill="rgba(148,163,184,0.45)" stroke="#111" stroke-width="2"/>`;
+  return `<svg width="132" height="122" viewBox="0 0 132 122" xmlns="http://www.w3.org/2000/svg">
+    <line x1="48" y1="24" x2="48" y2="84" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3,3"/><line x1="48" y1="84" x2="24" y2="104" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3,3"/><line x1="48" y1="84" x2="108" y2="84" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3,3"/>
+    ${poly}
+    <polygon points="24,44 84,44 108,24 48,24" fill="none" stroke="#111" stroke-width="1.4"/>
+    <line x1="24" y1="44" x2="24" y2="104" stroke="#111" stroke-width="1.4"/><line x1="84" y1="44" x2="84" y2="104" stroke="#111" stroke-width="1.4"/>
+    <line x1="108" y1="24" x2="108" y2="84" stroke="#111" stroke-width="1.4"/><line x1="24" y1="104" x2="84" y2="104" stroke="#111" stroke-width="1.4"/><line x1="84" y1="104" x2="108" y2="84" stroke="#111" stroke-width="1.4"/>
+    ${labels}
+  </svg>`;
+}
+
+function svgBandTile(kind) {
+  const w = 128, h = 108;
+  const hatch = `<defs><pattern id="hatch" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse"><line x1="0" y1="0" x2="0" y2="6" stroke="#334155" stroke-width="1.4"/></pattern></defs>`;
+  let body = '';
+  if (kind === 'ins_0' || kind === 'ins_T') {
+    body = `<rect x="8" y="8" width="112" height="22" fill="#fff" stroke="#111" stroke-width="1.2"/><rect x="8" y="82" width="112" height="18" fill="url(#hatch)" stroke="#111" stroke-width="1.2"/><line x1="20" y1="30" x2="20" y2="82" stroke="#111" stroke-width="1.2"/><polygon points="17,35 20,30 23,35" fill="#111"/><polygon points="17,77 20,82 23,77" fill="#111"/><text x="27" y="60" font-size="11" font-style="italic" font-weight="700">W<tspan dy="3" font-size="8">g</tspan><tspan dy="-3"> &gt; 3 eV</tspan></text>`;
+    if (kind === 'ins_T') for (let x of [24,44,64,84,104]) body += `<circle cx="${x}" cy="24" r="5" fill="#fff" stroke="#111"/><text x="${x}" y="27" font-size="9" text-anchor="middle">-</text><circle cx="${x}" cy="88" r="5" fill="#fff" stroke="#111"/><text x="${x}" y="91" font-size="9" text-anchor="middle">+</text>`;
+  } else if (kind === 'semi_0' || kind === 'semi_T') {
+    body = `<rect x="8" y="8" width="112" height="44" fill="#fff" stroke="#111" stroke-width="1.2"/><text x="64" y="25" font-size="10.5" text-anchor="middle" font-weight="700">pás vodivostní</text><rect x="8" y="82" width="112" height="18" fill="url(#hatch)" stroke="#111" stroke-width="1.2"/><line x1="20" y1="52" x2="20" y2="82" stroke="#111" stroke-width="1.2"/><polygon points="17,57 20,52 23,57" fill="#111"/><polygon points="17,77 20,82 23,77" fill="#111"/><text x="27" y="70" font-size="11" font-style="italic" font-weight="700">W<tspan dy="3" font-size="8">g</tspan><tspan dy="-3"> &lt; 3 eV</tspan></text>`;
+    if (kind === 'semi_T') for (let x of [36,68,98]) body += `<circle cx="${x}" cy="44" r="5" fill="#fff" stroke="#111"/><text x="${x}" y="47" font-size="9" text-anchor="middle">-</text><circle cx="${x}" cy="88" r="5" fill="#fff" stroke="#111"/><text x="${x}" y="91" font-size="9" text-anchor="middle">+</text>`;
+  } else {
+    body = `<rect x="8" y="8" width="112" height="44" fill="#fff" stroke="#111" stroke-width="1.2"/><rect x="8" y="32" width="112" height="20" fill="url(#hatch)" stroke="#111" stroke-width="1.2"/><rect x="8" y="82" width="112" height="18" fill="url(#hatch)" stroke="#111" stroke-width="1.2"/>`;
+    if (kind === 'met_T') {
+      body += `<line x1="8" y1="32" x2="120" y2="32" stroke="#111" stroke-dasharray="3,2"/>`;
+      for (let x of [30,52,78,98]) body += `<circle cx="${x}" cy="24" r="4.5" fill="#fff" stroke="#111"/><line x1="${x+8}" y1="38" x2="${x+8}" y2="22" stroke="#111" stroke-width="1.2"/>`;
+    }
+  }
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">${hatch}<rect x="1" y="1" width="${w-2}" height="${h-2}" fill="#fff" stroke="#64748b" rx="4"/>${body}</svg>`;
+}
+
+function svgExtrinsicBandTile(kind) {
+  const w = 132, h = 104;
+  const hatch = `<defs><pattern id="ehatch" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse"><line x1="0" y1="0" x2="0" y2="6" stroke="#334155" stroke-width="1.4"/></pattern></defs>`;
+  let body = `<line x1="10" y1="26" x2="122" y2="26" stroke="#111" stroke-width="1.6"/><rect x="10" y="74" width="112" height="20" fill="url(#ehatch)" stroke="#111" stroke-width="1.4"/>`;
+  const sq = (x,y,t='') => `<rect x="${x-5}" y="${y-5}" width="10" height="10" fill="#fff" stroke="#111" stroke-width="1.2"/>${t?`<text x="${x}" y="${y+3}" font-size="8.5" text-anchor="middle" font-weight="700">${t}</text>`:''}`;
+  const cir = (x,y,t) => `<circle cx="${x}" cy="${y}" r="5.5" fill="#fff" stroke="#111" stroke-width="1.2"/><text x="${x}" y="${y+3}" font-size="9" text-anchor="middle" font-weight="700">${t}</text>`;
+  if (kind === 'p_0') for (let x of [24,44,64,84,104]) body += sq(x,66);
+  else if (kind === 'n_0') for (let x of [24,44,64,84,104]) body += sq(x,34);
+  else if (kind === 'comp_0') { for (let x of [42,64,86]) body += sq(x,34); for (let x of [22,106]) body += sq(x,66); }
+  else if (kind === 'p_T') { for (let x of [24,44,64,84,104]) body += sq(x,66,'-'); for (let x of [30,58,84,106]) body += cir(x,82,'+'); }
+  else if (kind === 'n_T') { for (let x of [24,44,64,84,104]) body += sq(x,34,'+'); for (let x of [28,54,80,102]) body += cir(x,18,'-'); }
+  else if (kind === 'comp_T') { for (let x of [42,64,86]) body += sq(x,34,'+'); for (let x of [22,106]) body += sq(x,66,'-'); for (let x of [46,66,86]) body += cir(x,18,'-'); body += cir(64,82,'+'); }
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">${hatch}<rect x="1" y="1" width="${w-2}" height="${h-2}" fill="#fff" stroke="#64748b" rx="4"/>${body}</svg>`;
+}
+
+function svgMagCurve(kind) {
+  const w = 150, h = 115; let axis = '', curve = '';
+  if (kind === 'ferro_init') {
+    axis = `<line x1="25" y1="10" x2="25" y2="105" stroke="#111" stroke-width="1.5"/><line x1="15" y1="95" x2="140" y2="95" stroke="#111" stroke-width="1.5"/><text x="6" y="20" font-size="10">B (T)</text><text x="102" y="109" font-size="10">H (Am⁻¹)</text>`;
+    curve = `<path d="M 25,95 C 45,93 52,55 68,34 C 82,16 105,15 130,14" fill="none" stroke="#111" stroke-width="3"/>`;
+  } else if (kind === 'para') {
+    axis = `<line x1="25" y1="10" x2="25" y2="105" stroke="#111" stroke-width="1.5"/><line x1="15" y1="95" x2="140" y2="95" stroke="#111" stroke-width="1.5"/><text x="6" y="20" font-size="10">B (T)</text><text x="102" y="109" font-size="10">H (Am⁻¹)</text>`;
+    curve = `<line x1="25" y1="95" x2="132" y2="70" stroke="#111" stroke-width="3"/>`;
+  } else if (kind === 'dia') {
+    axis = `<line x1="25" y1="10" x2="25" y2="105" stroke="#111" stroke-width="1.5"/><line x1="15" y1="28" x2="140" y2="28" stroke="#111" stroke-width="1.5"/><text x="6" y="20" font-size="10">B (T)</text><text x="102" y="22" font-size="10">H (Am⁻¹)</text>`;
+    curve = `<line x1="25" y1="28" x2="132" y2="54" stroke="#111" stroke-width="3"/>`;
+  } else if (kind === 'soft') {
+    axis = `<line x1="75" y1="8" x2="75" y2="108" stroke="#111" stroke-width="1.3"/><line x1="15" y1="58" x2="138" y2="58" stroke="#111" stroke-width="1.3"/><text x="79" y="106" font-size="10">B (T)</text><text x="104" y="69" font-size="10">H (Am⁻¹)</text>`;
+    curve = `<path d="M 124,18 C 92,20 84,26 83,58 C 82,86 72,92 26,98 C 58,96 66,90 67,58 C 68,30 78,24 124,18 Z" fill="none" stroke="#111" stroke-width="2.5"/>`;
+  } else if (kind === 'hard') {
+    axis = `<line x1="75" y1="8" x2="75" y2="108" stroke="#111" stroke-width="1.3"/><line x1="15" y1="58" x2="138" y2="58" stroke="#111" stroke-width="1.3"/><text x="79" y="106" font-size="10">B (T)</text><text x="104" y="69" font-size="10">H (Am⁻¹)</text>`;
+    curve = `<path d="M 126,18 C 102,22 100,45 96,58 C 90,82 72,93 24,98 C 48,94 50,70 54,58 C 60,34 78,22 126,18 Z" fill="none" stroke="#111" stroke-width="2.5"/>`;
+  }
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" style="background:#fff;border:1px solid #e2e8f0;border-radius:6px;">${axis}${curve}</svg>`;
+}
+
+function svgBHPermeabilityBase() {
+  let path = 'M 60,260';
+  for (let u = 4; u <= 220; u += 4) {
+    const B = 0.16 * u + 165 * (u * u) / (u * u + 4900);
+    path += ` L ${(60 + u).toFixed(1)},${(260 - B).toFixed(1)}`;
+  }
+  return `<svg width="500" height="300" viewBox="0 0 500 300" xmlns="http://www.w3.org/2000/svg">
+    <line x1="60" y1="260" x2="480" y2="260" stroke="#111" stroke-width="2"/>
+    <line x1="60" y1="275" x2="60" y2="25" stroke="#111" stroke-width="2"/>
+    <text x="14" y="75" font-size="15" font-weight="700">B (T)</text>
+    <text x="435" y="286" font-size="15" font-weight="700">H (Am⁻¹)</text>
+
+    <!-- Křivka prvotní magnetizace -->
+    <path d="${path}" fill="none" stroke="#111" stroke-width="4"/>
+
+    <!-- 1. Sklon v nasycení (modrá): μr blížící se k μr vakua -->
+    <line x1="215" y1="95.1" x2="295" y2="69.5" stroke="#0284c7" stroke-width="2.2"/>
+    <polyline points="260,80.7 288,42 315,42" fill="none" stroke="#0284c7" stroke-width="1.4" stroke-dasharray="4,3"/>
+    <circle cx="260" cy="80.7" r="3.8" fill="#0284c7"/>
+
+    <!-- 2. Paprsek z počátku tečný ke kolenu (fialová): μr maximální -->
+    <line x1="60" y1="260" x2="176.5" y2="104" stroke="#7c3aed" stroke-width="2.2"/>
+    <line x1="176.5" y1="104" x2="315" y2="104" stroke="#7c3aed" stroke-width="1.4" stroke-dasharray="4,3"/>
+    <circle cx="130" cy="166.3" r="3.8" fill="#7c3aed"/>
+
+    <!-- 3. Tečna v inflexním bodě (oranžová): μr diferenciální -->
+    <line x1="89" y1="231.6" x2="109" y2="197.8" stroke="#d97706" stroke-width="2.4"/>
+    <polyline points="100.4,212.3 140,195 315,195" fill="none" stroke="#d97706" stroke-width="1.4" stroke-dasharray="4,3"/>
+    <circle cx="100.4" cy="212.3" r="3.8" fill="#d97706"/>
+
+    <!-- 4. Tečna v počátku (zelená): μr počáteční -->
+    <line x1="60" y1="260" x2="160" y2="244" stroke="#059669" stroke-width="2.4"/>
+    <line x1="160" y1="244" x2="315" y2="244" stroke="#059669" stroke-width="1.4" stroke-dasharray="4,3"/>
+    <circle cx="60" cy="260" r="3.8" fill="#059669"/>
+  </svg>`;
+}
+function svgBlochDomains() {
+  return `<svg width="360" height="200" viewBox="0 0 360 200" xmlns="http://www.w3.org/2000/svg">
+    <line x1="40" y1="175" x2="340" y2="175" stroke="#111" stroke-width="1.6"/><line x1="40" y1="180" x2="40" y2="15" stroke="#111" stroke-width="1.6"/>
+    <text x="12" y="25" font-size="12" font-weight="700">B, M</text><text x="325" y="192" font-size="12" font-weight="700">H</text>
+    <line x1="100" y1="20" x2="100" y2="175" stroke="#94a3b8" stroke-dasharray="4,3"/><line x1="175" y1="20" x2="175" y2="175" stroke="#94a3b8" stroke-dasharray="4,3"/><line x1="255" y1="20" x2="255" y2="175" stroke="#94a3b8" stroke-dasharray="4,3"/>
+    <text x="70" y="32" font-size="12" font-weight="700" text-anchor="middle" fill="#2563eb">I.</text><text x="137" y="32" font-size="12" font-weight="700" text-anchor="middle" fill="#2563eb">II.</text>
+    <text x="215" y="32" font-size="12" font-weight="700" text-anchor="middle" fill="#2563eb">III.</text><text x="295" y="32" font-size="12" font-weight="700" text-anchor="middle" fill="#2563eb">IV.</text>
+    <path d="M 40,175 Q 75,172 100,155 C 130,130 145,80 175,58 C 205,40 230,36 255,34 L 330,33" fill="none" stroke="#c8102e" stroke-width="3"/>
+  </svg>`;
+}
+
+// ============================================================
+// DATABÁZE OTÁZEK (ZDE VLOŽIT ČÁST 2/2)
+// ============================================================
+const QUESTIONS = [
+  /* === SEM VLOŽIT POLE OTÁZEK Z ČÁSTI 2/2 === */
+  // === OKRUH 1: STAVBA ATOMŮ, MOLEKUL A LÁTEK (31 otázek) ===
+  {
+    id: 1, cat: 1, type: 'mcq',
+    q: 'Vedlejší kvantové číslo může nabývat hodnot:',
+    options: [
+      '0, 1, 2, 3, 4, 5, ... (s, p, d, f, g, h, ...)',
+      '0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6, ...',
+      '1, 2, 3, 4, 5, 6, 7, ... (K, L, M, N, O, P, Q, ...)',
+      '1, 2, 3, 4, 5, 6, ... (s, p, d, f, g, h, ...)'
+    ],
+    ans: 0
+  },
+  {
+    id: 2, cat: 1, type: 'mcq',
+    q: 'Hlavní kvantové číslo může nabývat hodnot:',
+    options: [
+      '1, 2, 3, 4, 5, 6, 7, ... (K, L, M, N, O, P, Q, ...)',
+      '0, 1, 2, 3, 4, 5, 6 (J, K, L, M, N, O, P)',
+      '0, 1, 2, 3, 4, 5, 6, 7, ... (J, K, L, M, N, O, P, Q, ...)',
+      '0, 1, 2, 3, 4, 5, 6, ... (s, p, d, f, g, h, ...)'
+    ],
+    ans: 0
+  },
+  {
+    id: 3, cat: 1, type: 'mcq',
+    q: 'Magnetické kvantové číslo',
+    options: [
+      'souvisí s orientací nábojového oblaku a může nabývat hodnot celých čísel v intervalu záporné hodnoty vedlejšího kvantového čísla až po kladnou hodnotu vedlejšího kvantového čísla.',
+      'souvisí s tvarem nábojového oblaku a může nabývat hodnot celých čísel v intervalu od nuly až po kladnou hodnotu vedlejšího kvantového čísla.',
+      'souvisí s velikostí nábojového oblaku a může nabývat hodnot celých čísel v intervalu záporné hodnoty vedlejšího kvantového čísla až po kladnou hodnotu vedlejšího kvantového čísla.',
+      'souvisí s orientací nábojového oblaku a může nabývat hodnot celých čísel v intervalu od nuly až po kladnou hodnotu vedlejšího kvantového čísla.'
+    ],
+    ans: 0
+  },
+  {
+    id: 4, cat: 1, type: 'dnd-orbital',
+    q: 'Atomové číslo křemíku Si je 14. Přetažením obrázku elektronů v orbitech vytvořte model, jak budou zaplněny elektronové orbity izolovaného křemíkového atomu v základním stavu. Nezapomeňte označit i prázdné orbity (nejnižší kvantové číslo je nejvíce vlevo).',
+    ans: ['s2_w', 's2_b', 'p2_b', 'p2_b', 'p2_b', 's2_g', 'p1_g', 'p1_g', 'p_g']
+  },
+  {
+    id: 5, cat: 1, type: 'dnd-orbital',
+    q: 'Atomové číslo dusíku N je 7. Přetažením obrázku elektronů v orbitech vytvořte model, jak budou zaplněny elektronové orbity izolovaného dusíkového atomu v základním stavu. Nezapomeňte označit i prázdné orbity (nejnižší kvantové číslo je nejvíce vlevo).',
+    ans: ['s2_w', 's2_b', 'p1_b', 'p1_b', 'p1_b', 's_g', 'p_g', 'p_g', 'p_g']
+  },
+  {
+    id: 6, cat: 1, type: 'dnd-orbital',
+    q: 'Atomové číslo kyslíku O je 8. Přetažením obrázku elektronů v orbitech vytvořte model, jak budou zaplněny elektronové orbity izolovaného atomu v základním stavu. Nezapomeňte označit i prázdné orbity (nejnižší kvantové číslo je nejvíce vlevo).',
+    ans: ['s2_w', 's2_b', 'p2_b', 'p1_b', 'p1_b', 's_g', 'p_g', 'p_g', 'p_g']
+  },
+  {
+    id: 7, cat: 1, type: 'dnd-orbital',
+    q: 'Atomové číslo síry S je 16. Přetažením obrázku elektronů v orbitech vytvořte model, jak budou zaplněny elektronové orbity izolovaného atomu v základním stavu. Nezapomeňte označit i prázdné orbity (nejnižší kvantové číslo je nejvíce vlevo).',
+    ans: ['s2_w', 's2_b', 'p2_b', 'p2_b', 'p2_b', 's2_g', 'p2_g', 'p1_g', 'p1_g']
+  },
+  {
+    id: 8, cat: 1, type: 'mcq',
+    q: 'Ionizační energie',
+    options: [
+      'je práce nutná k odtržení nejvolněji vázaného elektronu od atomu, resp. iontu.',
+      'je energie nutná k rozbití nejsilnější vazby elektronu k atomu, resp. iontu.',
+      'je množství energie, které se uvolní, jestliže se připojí volný elektron k neutrálnímu atomu.',
+      'je míra síly, kterou atom (iont) váže své valenční elektrony.'
+    ],
+    ans: 0
+  },
+  {
+    id: 9, cat: 1, type: 'mcq',
+    q: 'Kovalentní krystal se vyznačuje',
+    options: [
+      'vysokou mechanickou pevností a tvrdostí a je nerozpustný ve vodě. Řadí se mezi izolanty případně polovodiče.',
+      'tvárností, mechanickou pevností a vysokou elektrickou i tepelnou vodivostí způsobenou volnými elektrony v poli kationtů tvořící krystalickou mřížku.',
+      'vysokou mechanickou pevností, křehkostí (není možná plastická deformace), nízkou elektrickou vodivostí a vyšší hodnotou relativní permitivity. Krystal je rozpustný ve vodě a vzniká elektrolyt obsahující kationty a anionty.',
+      'vysokou mechanickou pevností, krystal je rozpustný ve vodě, přičemž nevzniká elektrolyt. Krystal tvoří pole aniontů s mrakem volných elektronů.'
+    ],
+    ans: 0
+  },
+  {
+    id: 10, cat: 1, type: 'mcq',
+    q: 'Kovový krystal se vyznačuje',
+    options: [
+      'tvárností, mechanickou pevností a vysokou elektrickou i tepelnou vodivostí způsobenou volnými elektrony v poli kationtů tvořící krystalickou mřížku.',
+      'vysokou mechanickou pevností a tvrdostí a je nerozpustný ve vodě. Řadí se mezi izolanty případně polovodiče.',
+      'vysokou mechanickou pevností, křehkostí (není možná plastická deformace), nízkou elektrickou vodivostí a vyšší hodnotou relativní permitivity. Krystal je rozpustný ve vodě a vzniká elektrolyt obsahující kationty a anionty.',
+      'vysokou mechanickou pevností, krystal je rozpustný ve vodě, přičemž nevzniká elektrolyt. Krystal tvoří pole aniontů s mrakem volných elektronů.'
+    ],
+    ans: 0
+  },
+  {
+    id: 11, cat: 1, type: 'match',
+    q: 'Přiřaďte ke krystalům typy vazeb:',
+    pairs: [
+      ['Iontové krystaly', 'iontová vazba'],
+      ['Atomové krystaly', 'kovalentní vazba'],
+      ['Kovové krystaly', 'kovová vazba'],
+      ['Molekulové krystaly', 'van der Waalsova vazba'],
+      ['Smíšené krystaly', 'kovalentní a van der Waalsova vazba']
+    ]
+  },
+  {
+    id: 12, cat: 1, type: 'mcq',
+    q: 'Pravidlo energetické výlučnosti (výhodnosti) říká,',
+    options: [
+      'že elektrony se umisťují nejprve na elektronových vrstvách a orbitalech s nejnižší úrovní energie.',
+      'že v atomu nemohou existovat dva elektrony, které by měly všechna kvantová čísla stejná.',
+      'že v orbitalech o stejné energii vznikají elektronové páry teprve po obsazení všech těchto orbitalů nespárovanými elektrony a mají stejnou hodnotu spinu.',
+      'že elektrony se v elektronovém obalu umisťují tak, aby počet nevykompenzovaných spinů v obsazeném orbitalu byl maximální.'
+    ],
+    ans: 0
+  },
+  {
+    id: 13, cat: 1, type: 'fill',
+    q: 'Doplňte chybějící slovo:',
+    svg: () => svgDislocation(),
+    parts: [
+      'Je-li lineární dislokace rozmístěna ve struktuře systematicky, vzniká ',
+      { kind: 'text', ans: ['šroubová', 'sroubova'] },
+      ' dislokace, která je vzhledem k hranové dislokaci druhým limitním případem.'
+    ]
+  },
+  {
+    id: 14, cat: 1, type: 'dnd-cards',
+    q: 'Přetažením přiřaďte buňky k názvům krystalových soustav:',
+    slots: [
+      { id: 'tet_p', title: 'Čtverečná jednoduchá' },
+      { id: 'tet_i', title: 'Čtverečná prostorově centrovaná' },
+      { id: 'hex',   title: 'Šesterečná' },
+      { id: 'ort_p', title: 'Kosočtverečná jednoduchá' },
+      { id: 'ort_c', title: 'Kosočtverečná bazálně centrovaná' },
+      { id: 'ort_f', title: 'Kosočtverečná plošně centrovaná' },
+      { id: 'ort_i', title: 'Kosočtverečná prostorově centrovaná' }
+    ],
+    renderTile: (id) => svgCrystalCell(id)
+  },
+  {
+    id: 15, cat: 1, type: 'dnd-cards',
+    q: 'Přetažením přiřaďte hodnoty krystalických rovin:',
+    slots: [
+      { id: '(111)', title: 'Rovina 1', fixedSvg: () => svgPlane('(111)') },
+      { id: '(112)', title: 'Rovina 2', fixedSvg: () => svgPlane('(112)') },
+      { id: '(100)', title: 'Rovina 3', fixedSvg: () => svgPlane('(100)') },
+      { id: '(110)', title: 'Rovina 4', fixedSvg: () => svgPlane('(110)') }
+    ],
+    renderTile: (id) => `<span style="font-size:1.05rem;padding:2px 10px;">${id}</span>`
+  },
+  {
+    id: 16, cat: 1, type: 'mcq',
+    q: 'Monokrystalická látka:',
+    options: [
+      'má pravidelné uspořádání částic v prostoru na velkou i malou vzdálenost. Zpravidla má v různých směrech různé vlastnosti. Má přesně určenou teplotu tání.',
+      'má pravidelné uspořádání částic v prostoru na velkou i malou vzdálenost. V různých směrech má stejné vlastnosti. Má přesně určenou teplotu tání.',
+      'má nepravidelné uspořádání částic v prostoru na malou i velkou vzdálenost. V různých směrech stejné vlastnosti. Existuje interval teplot, při kterém dochází k přechodu z pevné fáze do kapalné.',
+      'má pravidelné uspořádání částic v prostoru na malou vzdálenost, ale na velkou vzdálenost nepravidelné. Zpravidla má v různých směrech stejné vlastnosti. Přesně určenou teplotu tání.'
+    ],
+    ans: 0
+  },
+  {
+    id: 88, cat: 1, type: 'mcq',
+    q: 'Hlavní kvantové číslo',
+    options: [
+      'souvisí s velikostí elektronové sféry a může nabývat hodnot celých přirozených čísel.',
+      'souvisí s tvarem elektronové sféry a může nabývat hodnot 0 až n − 1.',
+      'souvisí s orientací nábojového oblaku v magnetickém poli.',
+      'udává vnitřní moment hybnosti (spin) elektronu a nabývá hodnot ±1/2.'
+    ],
+    ans: 0
+  },
+  {
+    id: 89, cat: 1, type: 'mcq',
+    q: 'Vedlejší kvantové číslo',
+    options: [
+      'souvisí s momentem hybnosti elektronu v atomu, charakterizuje tvar elektronové sféry a může nabývat hodnot celých čísel v intervalu 0 až n − 1.',
+      'souvisí s velikostí elektronové sféry a nabývá celých kladných čísel od 1 výše.',
+      'charakterizuje prostorovou orientaci orbitalu a nabývá hodnot −l až +l.',
+      'souvisí s energií vazby valenčních elektronů v krystalové mřížce.'
+    ],
+    ans: 0
+  },
+  {
+    id: 90, cat: 1, type: 'mcq',
+    q: 'Hundovo pravidlo říká,',
+    options: [
+      'že v orbitalech o stejné energii vznikají elektronové páry teprve po obsazení všech těchto orbitalů nespárovanými elektrony, které mají stejnou hodnotu spinu.',
+      'že v atomu nemohou existovat dva elektrony se všemi čtyřmi kvantovými čísly stejnými.',
+      'že elektrony obsazují nejprve orbitaly s nejnižší energií.',
+      'že každý orbital může pojmout maximálně čtyři elektrony s opačným spinem.'
+    ],
+    ans: 0
+  },
+  {
+    id: 91, cat: 1, type: 'mcq',
+    q: 'Pauliho princip výlučnosti říká,',
+    options: [
+      'že v atomu nemohou existovat dva elektrony, které by měly všechny čtyři kvantová čísla stejná.',
+      'že v degenerovaných orbitalech se elektrony nejprve umisťují nepárově se stejným spinem.',
+      'že elektrony se umisťují nejprve na hladiny s nejnižší energií.',
+      'že valenční vrstva atomu nemůže obsahovat více než 8 elektronů.'
+    ],
+    ans: 0
+  },
+  {
+    id: 92, cat: 1, type: 'mcq',
+    q: 'Pravidlo maximální multiplicity říká,',
+    options: [
+      'že elektrony se v elektronovém obalu umisťují tak, aby počet nevykompenzovaných spinů v obsazeném orbitalu byl maximální.',
+      'že počet elektronů v každé hlavní vrstvě je dán vzorcem 2n².',
+      'že elektrony obsazují orbitaly s minimálním počtem nespárovaných spinů.',
+      'že součet spinových čísel všech elektronů v atomu musí být roven nule.'
+    ],
+    ans: 0
+  },
+  {
+    id: 93, cat: 1, type: 'mcq',
+    q: 'Elektroafinita',
+    options: [
+      'je množství energie, které se uvolní, jestliže se připojí volný elektron k neutrálnímu atomu.',
+      'je práce nutná k odtržení nejvolněji vázaného elektronu od atomu.',
+      'je míra schopnosti atomu poutat vazebné elektronové páry v chemické vazbě.',
+      'je energie potřebná k rozbití krystalové mřížky na volné ionty.'
+    ],
+    ans: 0
+  },
+  {
+    id: 94, cat: 1, type: 'mcq',
+    q: 'Elektronegativita',
+    options: [
+      'je míra schopnosti atomu přitahovat a poutat vazebné elektronové páry při vzniku chemické vazby.',
+      'je množství energie, které se uvolní při připojení volného elektronu k izolovanému atomu.',
+      'je minimální energie nutná k vytržení elektronu z povrchu kovu do vakua.',
+      'je poměr počtu valenčních elektronů k atomovému číslu prvku.'
+    ],
+    ans: 0
+  },
+  {
+    id: 95, cat: 1, type: 'mcq',
+    q: 'Iontová vazba vzniká',
+    options: [
+      'při reakci prvků typu kov / nekov.',
+      'při reakci prvků typu nekov / nekov.',
+      'při reakci prvků typu kov / kov.',
+      'pouze mezi atomy vzácných plynů.'
+    ],
+    ans: 0
+  },
+  {
+    id: 96, cat: 1, type: 'mcq',
+    q: 'Kovalentní vazba vzniká',
+    options: [
+      'při reakci prvků typu nekov / nekov.',
+      'při reakci prvků typu kov / nekov.',
+      'při reakci prvků typu kov / kov.',
+      'elektrostatickým přitahováním kationtů a elektronového plynu.'
+    ],
+    ans: 0
+  },
+  {
+    id: 97, cat: 1, type: 'mcq',
+    q: 'Kovová vazba vzniká',
+    options: [
+      'při reakci prvků typu kov / kov.',
+      'při reakci prvků typu kov / nekov.',
+      'při reakci prvků typu nekov / nekov.',
+      'sdílením lokalizovaných elektronových párů mezi dvěma nekovy.'
+    ],
+    ans: 0
+  },
+  {
+    id: 98, cat: 1, type: 'mcq',
+    q: 'Iontový krystal se vyznačuje',
+    options: [
+      'vysokou mechanickou pevností, křehkostí (není možná plastická deformace), nízkou vodivostí a vyšší hodnotou relativní permitivity. Krystal je rozpustný ve vodě a vzniká elektrolyt obsahující kationty a anionty.',
+      'vysokou mechanickou pevností, tvrdostí a nerozpustností ve vodě. Řadí se mezi izolanty nebo polovodiče.',
+      'výbornou tažností, kujností a vysokou elektrickou i tepelnou vodivostí díky elektronovému plynu.',
+      'nízkou teplotou tání, měkkostí a slabými van der Waalsovými silami mezi molekulami.'
+    ],
+    ans: 0
+  },
+  {
+    id: 99, cat: 1, type: 'mcq',
+    q: 'Polykrystalická látka:',
+    options: [
+      'má pravidelné uspořádání částic v prostoru na malou vzdálenost, ale na velkou vzdálenost nepravidelné. Zpravidla má v různých směrech stejné vlastnosti a přesně určenou teplotu tání.',
+      'má pravidelné uspořádání částic v prostoru na velkou i malou vzdálenost a v různých směrech vykazuje anizotropii vlastností.',
+      'nemá pravidelné uspořádání částic ani na malou vzdálenost a taje v širokém intervalu teplot.',
+      'nemá přesně určenou teplotu tání, protože při zahřívání měkne postupně jako sklo.'
+    ],
+    ans: 0
+  },
+  {
+    id: 100, cat: 1, type: 'mcq',
+    q: 'Koncentrace vakancí se vzrůstající teplotou se mění',
+    options: ['exponenciálně', 'lineárně', 'nepřímo úměrně (1/T)', 'logaritmicky'],
+    ans: 0
+  },
+  {
+    id: 101, cat: 1, type: 'dnd-cards',
+    q: 'Pojmenujte zbývající krystalové soustavy (přetažením buňky k názvu):',
+    slots: [
+      { id: 'cub_p', title: 'Krychlová jednoduchá' },
+      { id: 'cub_f', title: 'Krychlová plošně centrovaná' },
+      { id: 'cub_i', title: 'Krychlová prostorově centrovaná' },
+      { id: 'tri',   title: 'Trigonální (klencová)' },
+      { id: 'mon_p', title: 'Jednoklonná jednoduchá' },
+      { id: 'mon_c', title: 'Jednoklonná bazálně centrovaná' },
+      { id: 'tric',  title: 'Trojklonná' }
+    ],
+    renderTile: (id) => svgCrystalCellExtra(id)
+  },
+  {
+    id: 102, cat: 1, type: 'dnd-cards',
+    q: 'Přiřaďte bodové poruchy krystalové mřížky k jejich schématům:',
+    slots: [
+      { id: 'subst',    title: 'Substituční atom' },
+      { id: 'inter',    title: 'Intersticiální atom' },
+      { id: 'vac',      title: 'Vakance' },
+      { id: 'frenkel',  title: 'Frenkelova porucha' },
+      { id: 'schottky', title: 'Schottkyho porucha' }
+    ],
+    renderTile: (id) => svgPointDefect(id)
+  },
+
+  // === OKRUH 2: VODIVÉ, ODPOROVÉ MATERIÁLY A PLASTY (26 otázek) ===
+  {
+    id: 17, cat: 2, type: 'mcq',
+    q: 'Čím může být zrušen stav supravodivosti v látce?',
+    options: [
+      'zvýšením teploty, zvýšením intenzity magnetického pole, zvýšením proudové hustoty',
+      'vystavením vysoké vlhkosti, poklesem intenzity magnetického pole, zvýšením proudové hustoty',
+      'zvýšením tlaku, poklesem teploty, zvýšením proudové hustoty',
+      'zvýšením tlaku, vystavením vysoké vlhkosti, zvýšením proudové hustoty'
+    ],
+    ans: 0
+  },
+  {
+    id: 18, cat: 2, type: 'mcq',
+    q: 'Supravodivost je',
+    options: [
+      'způsobena Cooperovými elektronovými páry.',
+      'způsobena elektronovým mechanismem vodivosti.',
+      'způsobena iontovým mechanismem vodivosti.',
+      'způsobena driftovým a difúzním mechanismem nosičů proudu.'
+    ],
+    ans: 0
+  },
+  {
+    id: 19, cat: 2, type: 'fill', uniqueTexts: true,
+    q: 'Uveďte tři různé příklady klasifikace kovů z hlediska použití v elektrotechnice (např. elektrovodné kovy, materiály na pájení, kovy pro polovodiče, odporové kovy, kovy pro kontakty):',
+    parts: [
+      '1: ', { kind: 'text', ans: ['elektrovodné kovy', 'odporové kovy', 'kovy pro kontakty', 'materiály pro termočlánky', 'materiály na pájení', 'kovy pro polovodiče'] }, '<br>',
+      '2: ', { kind: 'text', ans: ['materiály na pájení', 'elektrovodné kovy', 'odporové kovy', 'kovy pro kontakty', 'materiály pro termočlánky', 'kovy pro polovodiče'] }, '<br>',
+      '3: ', { kind: 'text', ans: ['kovy pro polovodiče', 'kovy pro kontakty', 'elektrovodné kovy', 'odporové kovy', 'materiály pro termočlánky', 'materiály na pájení'] }
+    ]
+  },
+  {
+    id: 20, cat: 2, type: 'mcq',
+    q: 'Wiedemann-Franzův zákon říká, že',
+    options: [
+      'Poměr tepelné vodivosti a měrné elektrické vodivosti je úměrný absolutní teplotě.',
+      'Při zvýšení teploty roste měrná elektrická vodivost spolu s nárůstem tepelné vodivosti.',
+      'u většiny kovů rezistivita zaniká pod tzv. Debyeovou teplotou – supravodivost.',
+      'Lorentzovo číslo roste se zvyšující se teplotou.'
+    ],
+    ans: 0
+  },
+  {
+    id: 21, cat: 2, type: 'mcq',
+    q: 'Rezistivita kovů se pohybuje v rozmezí',
+    options: ['10⁻⁸ až 10⁻⁵ Ωm', '10⁻⁵ až 10⁻² Ωm', '10⁻¹¹ až 10⁻⁸ Ωm', '10⁻¹ až 10⁻⁴ Ωm'],
+    ans: 0
+  },
+  {
+    id: 22, cat: 2, type: 'mcq',
+    q: 'Rezistivita kovů v teplotě varu',
+    options: ['skokově vzrůstá', 'zaniká', 'se nemění', 'skokově klesá'],
+    ans: 0
+  },
+  {
+    id: 23, cat: 2, type: 'mcq',
+    q: 'Slitina železo / chrom / hliník (Fe–Cr–Al) se v podkladech předmětu označuje jako:',
+    options: ['Chromel', 'mosaz', 'Dural', 'bronz'],
+    ans: 0,
+  },
+  {
+    id: 24, cat: 2, type: 'mcq',
+    q: 'Slitina hliník / měď / hořčík (Al–Cu–Mg) se nazývá:',
+    options: ['Dural', 'Chromel', 'mosaz', 'bronz'],
+    ans: 0
+  },
+  {
+    id: 25, cat: 2, type: 'mcq',
+    q: 'Slitina měď / zinek (Cu–Zn) se nazývá:',
+    options: ['mosaz', 'Chromel', 'Dural', 'bronz'],
+    ans: 0
+  },
+  {
+    id: 26, cat: 2, type: 'mcq',
+    q: 'Který elektrovodný materiál má nejlepší elektrickou vodivost?',
+    options: ['stříbro', 'měď', 'hliník', 'zlato'],
+    ans: 0
+  },
+  {
+    id: 27, cat: 2, type: 'mcq',
+    q: 'Hlavními požadavky na elektrovodné materiály jsou:',
+    options: [
+      'malá rezistivita, výhodná zpracovatelnost, postačující odolnost proti korozi, dobré mechanické vlastnosti, snadné spojování a pájení, dostupnost a cena.',
+      'malá elektrická a tepelná vodivost; malý přechodový odpor; vysoká odolnost proti působení elektrického oblouku; velká tvrdost, odolnost proti tečení a abrazi, malá kontaktní rezistivita a její nezávislost na přítlačné síle, napětí a proudu; odolnost proti oxidaci.',
+      'velká elektrická a tepelná vodivost; malý přechodový odpor; vysoká odolnost proti působení elektrického oblouku; velká tvrdost, odolnost proti tečení a abrazi, malá kontaktní rezistivita a její nezávislost na přítlačné síle, napětí a proudu; odolnost proti oxidaci.',
+      'velká rezistivita, malý teplotní součinitel rezistivity, malý teplotní součinitel délkové roztažnosti, dostatečná mechanická pevnost při vyšších pracovních teplotách, stálost po dobu života, dobré technologické vlastnosti a cena.'
+    ],
+    ans: 0
+  },
+  {
+    id: 28, cat: 2, type: 'mcq',
+    q: 'Proč se nepoužívá stříbrné pokovení kontaktů i když stříbro má lepší elektrickou vodivost než zlato?',
+    options: [
+      'stříbro koroduje a na rozdíl od zlata na jeho povrchu nevzniká pasivační vrstva, která by zabraňovala hluboké korozi.',
+      'stříbro na rozdíl od zlata vytváří na povrchu pasivační vrstvu, která zabraňuje hluboké korozi.',
+      'stříbro je na rozdíl od zlata na kontaktech křehké.',
+      'stříbro se na rozdíl od zlata špatně nanáší na kontakty.'
+    ],
+    ans: 0
+  },
+  {
+    id: 29, cat: 2, type: 'mcq',
+    q: 'Termoplasty při zahřívání',
+    options: [
+      'přecházejí do plastického stavu s vysokou viskozitou. Zahřátím nedochází ke změně chemické struktury.',
+      'nemění svoji strukturu až do teploty, kdy dojde k jejich destrukci.',
+      'dochází v první fázi k měknutí a lze je tvářet, avšak jen omezenou dobu. Během dalšího zahřívání dochází k chemické reakci – prostorovému zesíťování struktury.',
+      'nepřecházejí do plastického stavu, ale dochází ke změně chemické struktury.'
+    ],
+    ans: 0
+  },
+  {
+    id: 30, cat: 2, type: 'mcq',
+    q: 'Reaktoplasty (termosety) při zahřívání',
+    options: [
+      'dochází v první fázi k měknutí a lze je tvářet, avšak jen omezenou dobu. Během dalšího zahřívání dochází k chemické reakci – prostorovému zesíťování struktury.',
+      'nepřecházejí do plastického stavu ale dochází ke změně chemické struktury.',
+      'přecházejí do plastického stavu s vysokou viskozitou. Zahřátím nedochází ke změně chemické struktury.',
+      'nemění svoji strukturu až do teploty, kdy dojde k jejich destrukci.'
+    ],
+    ans: 0
+  },
+  {
+    id: 31, cat: 2, type: 'mcq',
+    q: 'Dotekové napětí dvou kovů (materiálů) je',
+    options: [
+      'přímo úměrně závislé na absolutní teplotě v místě doteku dvou kovů s rozdílnou výstupní prací elektronu z kovu a různou koncentrací vodivostních elektronů.',
+      'závislé na druhé mocnině absolutní teploty v místě doteku dvou kovů s rozdílnou výstupní prací elektronu z kovu a různou koncentrací vodivostních elektronů.',
+      'závislé na odmocnině absolutní teploty v místě doteku dvou kovů s rozdílnou výstupní prací elektronu z kovu a různou koncentrací vodivostních elektronů.',
+      'nepřímo úměrně závislé na absolutní teplotě v místě doteku dvou kovů s rozdílnou výstupní prací elektronu z kovu a různou koncentrací vodivostních elektronů.'
+    ],
+    ans: 0
+  },
+  {
+    id: 32, cat: 2, type: 'mcq',
+    q: 'Termoelektrické napětí termočlánku je',
+    options: [
+      'přímo úměrně závislé na rozdílu teplot měřícího konce a vztažného konce termočlánku vytvořených ze dvou kovů. Citlivost termočlánku je dána přirozeným logaritmem podílu koncentrace elektronů v těchto kovech.',
+      'nepřímo úměrně závislé na rozdílu teplot měřícího konce a vztažného konce termočlánku vytvořených ze dvou kovů. Citlivost termočlánku je dána druhou mocninou podílu koncentrace elektronů v těchto kovech.',
+      'přímo úměrně závislé na rozdílu teplot měřícího konce a vztažného konce termočlánku vytvořených ze dvou kovů. Citlivost termočlánku je závislá na mocnině podílu koncentrace elektronů v těchto kovech.',
+      'nepřímo úměrně závislé na rozdílu teplot měřícího konce a vztažného konce termočlánku vytvořených ze dvou kovů. Citlivost termočlánku je dána přirozeným logaritmem podílu koncentrace elektronů v těchto kovech.'
+    ],
+    ans: 0
+  },
+  {
+    id: 33, cat: 2, type: 'mcq',
+    q: 'Největší nevýhoda elektrotechnického uhlíku je:',
+    options: ['nesvařitelnost', 'nízká mechanická pevnost', 'nízký součinitel tření – mazivost', 'nízká tepelná vodivost'],
+    ans: 0
+  },
+  {
+    id: 103, cat: 2, type: 'mcq',
+    q: 'Slitina měď / cín (Cu–Sn) se nazývá:',
+    options: ['bronz', 'mosaz', 'dural', 'konstantan'],
+    ans: 0
+  },
+  {
+    id: 104, cat: 2, type: 'mcq',
+    q: 'Rezistivita kovů',
+    options: [
+      'při velmi nízkých teplotách (avšak T > 20 K) je úměrná T⁵ a nad Debyeovou teplotou vzrůstá s teplotou lineárně.',
+      'při velmi nízkých teplotách je úměrná T² a nad Debyeovou teplotou klesá exponenciálně.',
+      'je v celém rozsahu teplot až do bodu tání striktně konstantní.',
+      'nad Debyeovou teplotou klesá nepřímo úměrně k 1/T.'
+    ],
+    ans: 0
+  },
+  {
+    id: 105, cat: 2, type: 'fill',
+    q: 'Doplňte chybějící vlastnost – Rezistivita kovů závisí na:',
+    parts: [
+      '– složení vodiče<br>– koncentraci příměsí a nečistot<br>– ',
+      { kind: 'text', ans: ['teplotě', 'teplote'] },
+      '<br>– způsobu zpracování<br>– mechanickém namáhání'
+    ]
+  },
+  {
+    id: 106, cat: 2, type: 'mcq',
+    q: 'Vodivá kovová skla',
+    options: [
+      'mají vodivost menší než krystalické kovy, složením lze měnit teplotní koeficient který může dosahovat záporných hodnot. Kovová skla vynikají výbornou korozní odolností.',
+      'mají větší vodivost než krystalické kovy, složením lze měnit teplotní koeficient a může dosahovat záporných hodnot. Kovová skla nemohou být supravodivá.',
+      'mají vodivost větší než krystalické kovy, ale složením nelze měnit teplotní koeficient. Kovová skla nemohou být supravodivá.',
+      'mají vodivost menší než krystalické kovy, složením lze měnit teplotní koeficient. Některá kovová skla mohou být supravodivá. Nevýhodou je nízká korozní odolnost.'
+    ],
+    ans: 0,
+  },
+  {
+    id: 107, cat: 2, type: 'mcq',
+    q: 'Zvyšujeme-li tlak na kov,',
+    options: [
+      'u většiny kovů rezistivita klesá.',
+      'u většiny kovů rezistivita prudce roste.',
+      'kov přechází okamžitě na polovodič typu P.',
+      'elektrická vodivost kovu vždy klesne na nulu.'
+    ],
+    ans: 0
+  },
+  {
+    id: 108, cat: 2, type: 'mcq',
+    q: 'Elektrická vodivost vodičů I. třídy',
+    options: [
+      'je způsobena elektronovým mechanismem vodivosti.',
+      'je způsobena iontovým mechanismem vodivosti.',
+      'je způsobena výhradně pohybem děr ve valenčním pásu.',
+      'vzniká pouze při průchodu střídavého proudu vysoké frekvence.'
+    ],
+    ans: 0
+  },
+  {
+    id: 109, cat: 2, type: 'mcq',
+    q: 'Elektrická vodivost vodičů II. třídy',
+    options: [
+      'je způsobena iontovým mechanismem vodivosti (s přenosem hmoty).',
+      'je způsobena elektronovým mechanismem vodivosti bez přenosu hmoty.',
+      'je typická pro čisté kovy při pokojové teplotě.',
+      'je způsobena Cooperovými elektronovými páry.'
+    ],
+    ans: 0
+  },
+  {
+    id: 110, cat: 2, type: 'fill',
+    q: 'Klasifikujte syntetické makromolekulární látky:',
+    parts: [
+      { kind: 'text', ans: ['Termoplasty'] }, ' – teplem tvarovatelné polymery (PP, PE, PVC...)<br>',
+      { kind: 'text', ans: ['Reaktoplasty', 'Termosety'] }, ' – teplem tvrditelné polymery (EP, PF...)<br>',
+      { kind: 'text', ans: ['Elastomery'] }, ' – pružné zesíťované polymery (kaučuky, silikony...)'
+    ],
+  },
+  {
+    id: 111, cat: 2, type: 'fill',
+    q: 'Doplňte vztahy platné pro tepelnou rychlost vₜ a driftovou rychlost v_d volných elektronů (k = Boltzmannova konstanta, tₙ = střední doba volné dráhy):',
+    parts: [
+      'vₜ = √( ', { kind: 'text', ans: ['3'] }, ' · k · T / ', { kind: 'text', ans: ['m'] }, ' )<br>',
+      'v_d = ( ', { kind: 'text', ans: ['q', 'e'] }, ' · tₙ / ', { kind: 'text', ans: ['m'] }, ' ) · ', { kind: 'text', ans: ['E'] }
+    ]
+  },
+
+  // === OKRUH 3: POLOVODIČOVÉ MATERIÁLY (32 otázek) ===
+  {
+    id: 34, cat: 3, type: 'mcq',
+    q: 'Kritérium stanovující, zda látka bude mít polovodičové vlastnosti říká, že součet počtu vazeb tvořených atomem s valencí 4 a podílu počtu všech valenčních elektronů s počtem atomů s valencí rovnou 4 musí být',
+    options: ['8', '16', '2', '4'],
+    ans: 0
+  },
+  {
+    id: 35, cat: 3, type: 'mcq',
+    q: 'Kritérium stanovující, zda látka bude mít polovodičové vlastnosti říká, že',
+    options: [
+      'v látce se musí vyskytovat kovalentní vazby',
+      'v látce se musí vyskytovat iontové vazby',
+      'v látce se musí vyskytovat kovové vazby',
+      'v látce se musí vyskytovat smíšené vazby'
+    ],
+    ans: 0
+  },
+  {
+    id: 36, cat: 3, type: 'fill', uniqueTexts: true,
+    q: 'Zvolte či vepište chybějící slova – Definice polovodičů:',
+    parts: [
+      'Elektrická vodivost je ', { kind: 'select', opts: ['menší', 'větší', 'stejná'], ans: 'menší' }, ' než u kovů a ', { kind: 'select', opts: ['větší', 'menší', 'stejná'], ans: 'větší' }, ' než u izolantů.<br>',
+      'Elektrická vodivost značně závisí na teplotě a obvykle se ', { kind: 'select', opts: ['zvětší', 'zmenší', 'nemění'], ans: 'zvětší' }, ' ', { kind: 'select', opts: ['exponenciálně', 'lineárně', 'logaritmicky'], ans: 'exponenciálně' }, ' s teplotou.<br>',
+      'Vodivost, pohyblivost a životnost nosičů velmi ', { kind: 'select', opts: ['závisí', 'nezávisí'], ans: 'závisí' }, ' na koncentraci příměsí a mřížkových defektů.<br>',
+      'Ozáření vhodné vlnové délky ', { kind: 'select', opts: ['vyvolává', 'potlačuje', 'nevyvolává'], ans: 'vyvolává' }, ' vnitřní fotoelektrický jev.<br>',
+      'Fázové přechody (kov-polovodič, PN přechod, heteropřechod) se projevují ', { kind: 'select', opts: ['nelineárně', 'lineárně'], ans: 'nelineárně' }, ' ve VA charakteristice.<br>',
+      'Vnější síly ', { kind: 'select', opts: ['ovlivňují', 'neovlivňují'], ans: 'ovlivňují' }, ' elektrickou vodivost.<br>',
+      'Elektrická vodivost je způsobena současně přítomností ', { kind: 'text', ans: ['elektronů', 'elektronu', 'kladných', 'kladnych'] }, ' a ', { kind: 'text', ans: ['děr', 'der', 'záporných', 'zapornych'] }, ' volných nosičů.<br>',
+      'Polovodiče ', { kind: 'select', opts: ['nepřecházejí', 'přecházejí'], ans: 'nepřecházejí' }, ' do supravodivého stavu (až na výjimky).<br>',
+      'Při velmi nízkých teplotách jsou polovodiče ', { kind: 'select', opts: ['nevodivé', 'vodivé', 'supravodivé'], ans: 'nevodivé' }, ' (až na výjimky).'
+    ],
+  },
+  {
+    id: 37, cat: 3, type: 'mcq',
+    q: 'Diamantová krystalická mřížka se definuje jako',
+    options: [
+      '2 plošně centrované kubické mřížky posunuté o 1/4 tělesové úhlopříčky',
+      '2 šesterečné mřížky posunuté o 1/3 tělesové úhlopříčky',
+      '2 prostorově centrované kubické mřížky posunuté o 1/4 tělesové úhlopříčky',
+      '2 bazálně centrované kosočtverečné mřížky posunuté o 1/3 tělesové úhlopříčky'
+    ],
+    ans: 0
+  },
+  {
+    id: 38, cat: 3, type: 'mcq',
+    q: 'Polovodičové materiály tří prvkového složení (př. CuFeS₂, ZnSiAs₂) krystalizují v soustavě:',
+    options: ['chalkopyritového typu', 'perovskitového typu', 'sfaleritového typu', 'diamantového typu'],
+    ans: 0
+  },
+  {
+    id: 39, cat: 3, type: 'dnd-cards',
+    q: 'Přetažením vytvořte redukované pásové modely vyznačených materiálů při teplotě blížící se k absolutní nule:',
+    slots: [
+      { id: 'ins_0',  title: 'Izolant (T → 0 K)' },
+      { id: 'semi_0', title: 'Polovodič (T → 0 K)' },
+      { id: 'met_0',  title: 'Kov (T → 0 K)' }
+    ],
+    extraPool: ['ins_T', 'semi_T', 'met_T'],
+    renderTile: (id) => svgBandTile(id)
+  },
+  {
+    id: 40, cat: 3, type: 'dnd-cards',
+    q: 'Přetažením vytvořte redukované pásové modely vyznačených materiálů při teplotě větší jak teplota absolutní nuly, ale při běžných pozemských podmínkách:',
+    slots: [
+      { id: 'ins_T',  title: 'Izolant (běžná T)' },
+      { id: 'semi_T', title: 'Polovodič (běžná T)' },
+      { id: 'met_T',  title: 'Kov (běžná T)' }
+    ],
+    extraPool: ['ins_0', 'semi_0', 'met_0'],
+    renderTile: (id) => svgBandTile(id)
+  },
+  {
+    id: 41, cat: 3, type: 'mcq',
+    q: 'Ve vlastním polovodiči se Fermiho hladina se zvyšující se teplotou',
+    options: [
+      'posouvá od středu zakázaného pásu v závislosti na logaritmu poměru efektivní hmotností volných děr a volných elektronů.',
+      'posouvá blíže středu zakázaného pásu v závislosti na odmocnině poměru efektivní hmotnosti volných elektronů a volných děr.',
+      'nemění.',
+      'posouvá od středu zakázaného pásu v závislosti na exponentu poměru efektivní hmotnosti volných elektronů a volných děr.'
+    ],
+    ans: 0
+  },
+  {
+    id: 42, cat: 3, type: 'mcq',
+    q: 'Fermiho hladina energie je hodnota energie, která vyvolá změnu stavu elektronu',
+    options: [
+      'dle Fermi-Diracovy rozdělovací funkce s 50% pravděpodobností a v Maxwell-Boltzmannově rozdělovací funkci s 100% pravděpodobností.',
+      'dle Fermi-Diracovy rozdělovací funkce s 66% pravděpodobností a v Maxwell-Boltzmannově rozdělovací funkci se 33% pravděpodobností.',
+      'dle Fermi-Diracovy rozdělovací funkce s 100% pravděpodobností a v Maxwell-Boltzmannově rozdělovací funkci s 50% pravděpodobností.',
+      'dle Fermi-Diracovy i Maxwell-Boltzmannově rozdělovací funkce s 50% pravděpodobností.'
+    ],
+    ans: 0
+  },
+  {
+    id: 43, cat: 3, type: 'mcq',
+    q: 'Ve vlastním polovodiči se Fermiho hladina označuje',
+    options: [
+      'jako Wᵢ, a protože ve vlastním polovodiči platí p=n, při T=0 K leží Wᵢ uprostřed zakázaného pásu.',
+      'jako Wᵢ, a protože ve vlastním polovodiči platí p=n, tak Wᵢ nikdy neleží uprostřed zakázaného pásu.',
+      'jako Wᵥ, a protože ve vlastním polovodiči platí p=n, tak i při T=0 K leží Wᵢ uprostřed zakázaného pásu.',
+      'jako Wᵥ, protože ve vlastním polovodiči platí p≠n, tak při T=0 K neleží Wᵢ uprostřed zakázaného pásu.'
+    ],
+    ans: 0,
+  },
+  {
+    id: 44, cat: 3, type: 'mcq',
+    q: 'Funkce pro výpočet hustoty stavů je',
+    options: [
+      'nástroj na výpočet koncentrací možných stavů ve vodivostním a valenčním pásu. Koncentrace možných stavů je závislá na efektivní hmotnosti nosiče náboje a na odmocnině energie hladiny stavu.',
+      'nástroj na výpočet počtu stavů ve vodivostním a valenčním pásu. Počet stavů je závislý na efektivní hmotnosti nosiče náboje a na mocnině energie hladiny stavu.',
+      'vyjádření pravděpodobnosti obsazení energetické hladiny ve vodivostním pásu volným elektronem. Pro vyjádření pravděpodobnosti vzniku díry ve valenčním pásu se používá jednotkový doplněk pravděpodobnosti obsazení elektrony.',
+      'vyjádření pravděpodobnosti obsazení energetické hladiny ve vodivostním pásu volným elektronem. Pro vyjádření pravděpodobnosti vzniku díry ve valenčním pásu se používá převrácená hodnota pravděpodobnosti obsazení elektrony.'
+    ],
+    ans: 0
+  },
+  {
+    id: 45, cat: 3, type: 'mcq',
+    q: 'Koncentraci nosičů vlastního polovodiče (intrinsického) lze vypočítat v rámci W+ΔW',
+    options: [
+      'vynásobením hodnoty funkce hustoty stavů pravděpodobností rozdělovací funkce. Protože volné elektrony v jednom stavu mohou nabývat spinového čísla 1/2 a -1/2, celková koncentrace je dvojnásobná hodnota.',
+      'podělením hodnoty funkce hustoty stavů pravděpodobností rozdělovací funkce. Protože počet volných elektronů se bude rovnat počtu volných děr, celková koncentrace je dvojnásobná hodnota.',
+      'vynásobením hodnoty funkce hustoty stavů pravděpodobností rozdělovací funkce. Protože volné elektrony v jednom stavu mohou nabývat spinového čísla 1/2 a -1/2, celková koncentrace je poloviční hodnota.',
+      'podělením hodnoty funkce hustoty stavů pravděpodobností rozdělovací funkce. Protože počet volných elektronů se bude rovnat počtu volných děr, celková koncentrace je poloviční hodnota.'
+    ],
+    ans: 0
+  },
+  {
+    id: 46, cat: 3, type: 'mcq',
+    q: 'Koncentrace volných děr ve vlastním polovodiči je přímo úměrná efektivní hodnotě hustoty stavů',
+    options: [
+      've valenčním pásu a nepřímo úměrná exponentu převrácené hodnoty absolutní teploty',
+      've vodivostním pásu a nepřímo úměrná logaritmu absolutní teploty',
+      've vodivostním pásu a přímo úměrná exponentu záporné převrácené hodnoty absolutní teploty',
+      've valenčním pásu a nepřímo úměrná exponentu záporné převrácené hodnotě rozdílu teplot'
+    ],
+    ans: 0
+  },
+  {
+    id: 47, cat: 3, type: 'fill',
+    q: 'Doplňte chybějící slova:',
+    parts: [
+      '<strong>N typ</strong> polovodiče vzniká přidáním příměsi do vlastního polovodiče, která má o jeden elektron ',
+      { kind: 'text', ans: ['více', 'vice'] },
+      ' než je počet elektronů ve valenční konfiguraci vlastního polovodiče. Tato příměs se nazývá ',
+      { kind: 'text', ans: ['donor'] }, '.'
+    ]
+  },
+  {
+    id: 48, cat: 3, type: 'fill',
+    q: 'Doplňte chybějící slova:',
+    parts: [
+      '<strong>P typ</strong> polovodiče vzniká přidáním příměsi do vlastního polovodiče, která má o jeden elektron ',
+      { kind: 'text', ans: ['méně', 'mene'] },
+      ' než je počet elektronů ve valenční konfiguraci vlastního polovodiče. Tato příměs se nazývá ',
+      { kind: 'text', ans: ['akceptor'] }, '.'
+    ]
+  },
+  {
+    id: 49, cat: 3, type: 'dnd-cards',
+    q: 'Vytvořte pásové modely nevlastních polovodičů při T → 0 K:',
+    slots: [
+      { id: 'p_0',    title: 'P typ (T → 0 K)' },
+      { id: 'n_0',    title: 'N typ (T → 0 K)' },
+      { id: 'comp_0', title: 'Kompenzovaný N typ (T → 0 K)' }
+    ],
+    extraPool: ['p_T', 'n_T', 'comp_T'],
+    renderTile: (id) => svgExtrinsicBandTile(id)
+  },
+  {
+    id: 50, cat: 3, type: 'mcq',
+    q: 'Nábojová neutralita v polovodiči nastane, pokud',
+    options: [
+      'součet volných elektronů a ionizovaných akceptorů je roven součtu volných děr a ionizovaných donorů.',
+      'součet volných elektronů a volných děr je roven součtu ionizovaných akceptorů a ionizovaných donorů.',
+      'součin volných elektronů a volných děr je konstantní.',
+      'součet volných elektronů a ionizovaných donorů je roven součtu volných děr a ionizovaných akceptorů.'
+    ],
+    ans: 0
+  },
+  {
+    id: 51, cat: 3, type: 'mcq',
+    q: 'Řešení počtu majoritních nosičů pomocí rovnic termodynamické rovnováhy a nábojové neutrality ve stavu plné ionizace příměsí polovodiče vede',
+    options: [
+      'ke kvadratické rovnici s jedním reálným výsledkem',
+      'k logaritmické rovnici s jedním výsledkem',
+      'k diferenciální rovnici, která nemá řešení',
+      'k exponenciální rovnici s jedním výsledkem'
+    ],
+    ans: 0
+  },
+  {
+    id: 52, cat: 3, type: 'mcq',
+    q: 'Difuzní složka děrového proudu v polovodiči je rovna',
+    options: [
+      'záporné hodnotě elektrického náboje vynásobené difuzním koeficientem děr a gradientu elektrického pole.',
+      'kladné hodnotě elektrického náboje vynásobené difuzním koeficientem děr a gradientu elektrického pole.',
+      'záporné hodnotě elektrického náboje podělené difuzním koeficientem děr a gradientu elektrického pole.',
+      'kladné hodnotě elektrického náboje podělené difuzním koeficientem děr a gradientu elektrického pole.'
+    ],
+    ans: 0,
+  },
+  {
+    id: 53, cat: 3, type: 'mcq',
+    q: 'Difuzní složka elektronového proudu v polovodiči je rovna',
+    options: [
+      'kladné hodnotě elektrického náboje vynásobené difuzním koeficientem elektronů a gradientu elektrického pole.',
+      'kladné hodnotě elektrického náboje podělené difuzním koeficientem elektronů a gradientu elektrického pole.',
+      'záporné hodnotě elektrického náboje vynásobené difuzním koeficientem elektronů a gradientu elektrického pole.',
+      'záporné hodnotě elektrického náboje podělené difuzním koeficientem elektronů a gradientu elektrického pole.'
+    ],
+    ans: 0,
+  },
+  {
+    id: 54, cat: 3, type: 'mcq',
+    q: 'Při nízkých teplotách je pohyblivost nosičů',
+    options: [
+      'ovlivněna rozptylem na ionizovaných příměsích. S rostoucí teplotou tento vliv klesá, proto se pohyblivost zvyšuje až do bodu, kde převládne vliv mřížkového rozptylu a pohyblivost s teplotou začne klesat.',
+      'ovlivněna mřížkovým rozptylem. S rostoucí teplotou tento vliv klesá, proto se pohyblivost zvyšuje až do bodu, kde převládne vliv rozptylu na ionizovaných příměsích a pohyblivost s teplotou začne klesat.',
+      'ovlivněna rozptylem na ionizovaných příměsích. S rostoucí teplotou tento vliv roste, proto pohyblivost klesá až do bodu, kde převládne vliv mřížkového rozptylu a pohyblivost s teplotou začne růst.',
+      'ovlivněna mřížkovým rozptylem. S rostoucí teplotou tento vliv roste, proto pohyblivost klesá až do bodu, kde převládne vliv rozptylu na ionizovaných příměsích a pohyblivost s teplotou začne vzrůstat.'
+    ],
+    ans: 0
+  },
+  {
+    id: 55, cat: 3, type: 'mcq',
+    q: 'Mezi teplotní závislostí nevlastních polovodičů a vlastních polovodičů',
+    options: [
+      'je rozdíl, že při nízkých teplotách vodivost vzrůstá nárůstem počtu volných nosičů ionizací příměsí až do jejich plné ionizace, kdy se vodivost mění se změnou teploty jen v rámci změny pohyblivosti až do teploty, kdy převládne vodivost vlastních nosičů a chová se stejně jako vlastní polovodič.',
+      'není rozdíl. Vodivost je exponenciálně závislá na převrácené hodnotě teploty a vodivost je dána nárůstem počtu volných nosičů.',
+      'je rozdíl, že při nízkých teplotách vodivost vzrůstá ionizací příměsí až do jejich plné ionizace, a pak se vodivost mění se změnou teploty jen v rámci změny pohyblivosti volných nosičů.',
+      'je rozdíl, že při nízkých teplotách vodivost vzrůstá vzrůstem pohyblivosti volných nosičů ionizovaných příměsí až do teploty, kdy převládne mřížkový rozptyl. Změna koncentrace nosičů se neuplatňuje, protože koncentrace nosičů je stále konstantní.'
+    ],
+    ans: 0
+  },
+  {
+    id: 56, cat: 3, type: 'mcq',
+    q: 'Vodivost polovodičů je',
+    options: [
+      'dána součtem elektronového proudu a děrového. V případě nehomogenního polovodiče děrový difuzní proud působí proti celkovému proudu.',
+      'dána součtem elektronového proudu a děrového. V případě nehomogenního polovodiče elektronový driftový proud působí proti celkovému proudu.',
+      'dána součtem elektronového proudu a děrového. V případě nehomogenního polovodiče děrový driftový proud působí proti celkovému proudu.',
+      'dána součtem elektronového proudu a děrového. V případě nehomogenního polovodiče elektronový difuzní proud působí proti celkovému proudu.'
+    ],
+    ans: 0
+  },
+  {
+    id: 112, cat: 3, type: 'mcq',
+    q: 'Koncentrace volných elektronů ve vlastním polovodiči je přímo úměrná efektivní hodnotě hustoty stavů',
+    options: [
+      've vodivostním pásu a nepřímo úměrná exponentu převrácené hodnoty absolutní teploty.',
+      've valenčním pásu a nepřímo úměrná exponentu převrácené hodnoty absolutní teploty.',
+      've vodivostním pásu a přímo úměrná druhé mocnině absolutní teploty.',
+      'v zakázaném pásu a nezávisí na absolutní teplotě.'
+    ],
+    ans: 0
+  },
+  {
+    id: 113, cat: 3, type: 'mcq',
+    q: 'Kritérium, které stanovuje, zda látka bude mít polovodičové vlastnosti v pozemských podmínkách říká, že energie potřebná pro rozbití valenční vazby (Wg) musí být menší než',
+    options: ['3 eV', '10 eV', '0,1 eV', '13,6 eV'],
+    ans: 0
+  },
+  {
+    id: 114, cat: 3, type: 'mcq',
+    q: 'Polovodičové materiály čistého elementárního složení (př. C, Si, Ge, Sn) krystalizují v soustavě:',
+    options: ['diamantového typu', 'sfaleritového typu', 'chalkopyritového typu', 'perovskitového typu'],
+    ans: 0
+  },
+  {
+    id: 115, cat: 3, type: 'mcq',
+    q: 'Polovodičové materiály binárních sloučenin (př. GaAs, ZnS, InSb) krystalizují v soustavě:',
+    options: ['sfaleritového typu', 'diamantového typu', 'chalkopyritového typu', 'prostorově centrované krychlové (BCC)'],
+    ans: 0
+  },
+  {
+    id: 116, cat: 3, type: 'match',
+    q: 'Vytvořte definici členění polovodičových materiálů podle počtu prvků:',
+    pairs: [
+      ['Jednoprvkové (elementární, diamantový typ)', 'C, Si, Ge, α-Sn'],
+      ['Dvouprvkové (binární sloučeniny, sfaleritový typ)', 'GaAs, InSb, ZnS, SiC'],
+      ['Tříprvkové (ternární sloučeniny, chalkopyritový typ)', 'CuFeS₂, ZnSiAs₂']
+    ]
+  },
+  {
+    id: 117, cat: 3, type: 'mcq',
+    q: 'Rozdělovací funkce Fermi-Diracova je',
+    options: [
+      'vyjádření pravděpodobnosti obsazení energetické hladiny ve vodivostním pásu volným elektronem. Pro vyjádření pravděpodobnosti vzniku díry ve valenčním pásu se používá jednotkový doplněk pravděpodobnosti obsazení elektrony.',
+      'nástroj na výpočet koncentrace možných energetických stavů v závislosti na efektivní hmotnosti a odmocnině energie.',
+      'funkce udávající pohyblivost nosičů náboje v závislosti na teplotě mřížky.',
+      'empirický vztah pro určení šířky zakázaného pásu podle koncentrace příměsí.'
+    ],
+    ans: 0
+  },
+  {
+    id: 118, cat: 3, type: 'fill',
+    q: 'Doplňte chybějící slova – Termodynamická rovnováha v polovodičích:',
+    parts: [
+      'Při termodynamické rovnováze nastává stav, při kterém se velikost ', { kind: 'text', ans: ['generace'] },
+      ' volných nosičů rovná jejich ', { kind: 'text', ans: ['rekombinaci'] },
+      '. Velikost rekombinace závisí také na koncentraci volných elektronů ve ', { kind: 'text', ans: ['vodivostním', 'vodivostnim'] },
+      ' pásu a děr ve ', { kind: 'text', ans: ['valenčním', 'valencnim'] },
+      ' pásu. Při termodynamické rovnováze platí, že ', { kind: 'text', ans: ['součin', 'soucin'] },
+      ' koncentrace volných elektronů a děr je konstantní a roven ', { kind: 'text', ans: ['druhé mocnině', 'druhe mocnine'] },
+      ' intrinsické koncentrace nosičů nᵢ.'
+    ]
+  },
+  {
+    id: 119, cat: 3, type: 'dnd-cards',
+    q: 'Vytvořte pásové modely nevlastních polovodičů při T > 0 K:',
+    slots: [
+      { id: 'p_T',    title: 'P typ (T > 0 K)' },
+      { id: 'n_T',    title: 'N typ (T > 0 K)' },
+      { id: 'comp_T', title: 'Kompenzovaný N typ (T > 0 K)' }
+    ],
+    extraPool: ['p_0', 'n_0', 'comp_0'],
+    renderTile: (id) => svgExtrinsicBandTile(id)
+  },
+  {
+    id: 120, cat: 3, type: 'fill',
+    q: 'Doplňte chybějící slova – Difuze:',
+    parts: [
+      'Difuze nastává při spádu koncentrace částic, přičemž tyto částice se pohybují z místa ',
+      { kind: 'text', ans: ['vysoké', 'vysoke'] },
+      ' koncentrace na místo s koncentrací ',
+      { kind: 'text', ans: ['nízkou', 'nizkou'] }, '.'
+    ]
+  },
+
+  // === OKRUH 4: DIELEKTRICKÉ A IZOLAČNÍ MATERIÁLY (31 otázek) ===
+  {
+    id: 57, cat: 4, type: 'mcq',
+    q: 'Reálné dielektrikum obsahuje',
+    options: [
+      'Velké množství vázaného náboje a malé množství volného náboje.',
+      'Velké množství vázaného náboje a velké množství volného náboje.',
+      'Malé množství vázaného náboje a velké množství volného náboje.',
+      'Pouze vázaný náboj.',
+      'Malé množství vázaného náboje a malé množství volného náboje.'
+    ],
+    ans: 0
+  },
+  {
+    id: 58, cat: 4, type: 'mcq',
+    q: 'Ideální dielektrikum',
+    options: ['má pouze vázané náboje.', 'nemá žádné náboje.', 'má vázané i volné náboje.', 'má pouze volné náboje.'],
+    ans: 0
+  },
+  {
+    id: 59, cat: 4, type: 'match',
+    q: 'Přiřaďte k základní dielektrické veličině její jednotku:',
+    pairs: [
+      ['εr', '-'], ['D', 'C / m2'], ['ε0', 'F / m'], ['χe', '-'], ['ρv', 'Ω m'],
+      ['Ep', 'V / m'], ['tan δ', '-'], ['P', 'C / m2'], ['E', 'V / m'], ['ρp', 'Ω']
+    ]
+  },
+  {
+    id: 60, cat: 4, type: 'mcq',
+    q: 'Dielektrická susceptibilita χ má v elektrickém poli vždy',
+    options: [
+      'kladnou hodnotu (χ > 0). Ve vakuu je χ = 0.',
+      'zápornou hodnotu (χ < -1). Ve vakuu je χ = -1.',
+      'kladnou hodnotu (χ > 1). Ve vakuu je κ = 1.',
+      'zápornou hodnotu (χ < 0). Ve vakuu je χ = 0.'
+    ],
+    ans: 0
+  },
+  {
+    id: 61, cat: 4, type: 'multi',
+    q: 'Vázané náboje v dielektriku mohou být v podobě (vyberte jednu nebo více možností):',
+    options: [
+      'kationt nebo aniont vázaný v krystalové struktuře látky',
+      'elektron vázaný v elektronovém obalu atomu',
+      'kationt nebo aniont nečistoty v kapalině',
+      'elektron ve vodivostním pásu'
+    ],
+    ans: [0, 1]
+  },
+  {
+    id: 62, cat: 4, type: 'mcq',
+    q: 'Ztrátový činitel v dielektrických materiálech se označuje',
+    options: [
+      'jako tg δ a vychází z náhradního schématu reálného kondenzátoru – jeho paralelní kapacity a paralelního odporu či sériové kapacity a sériového odporu a je závislý na frekvenci.',
+      'jako ε′ a jedná se o velikost reálné části komplexní permitivity a je nezávislý na frekvenci.',
+      'jako δ a vychází z náhradního schématu reálného kondenzátoru – jeho paralelní kapacity a paralelního odporu či sériové kapacity a sériového odporu a je nezávislý na frekvenci.',
+      'jako ε″ a jedná se o velikost imaginární části komplexní permitivity a je závislý na frekvenci.'
+    ],
+    ans: 0
+  },
+  {
+    id: 63, cat: 4, type: 'mcq',
+    q: 'Celkové ztráty elektrického pole v dielektrickém materiálu',
+    options: [
+      'jsou součtem ztrát způsobených vodivostí, polarizací a případně tzv. ionizací. Jednotka pro ztráty je W/kg.',
+      'jsou součtem ztrát způsobených polarizací, vířivými proudy a elektrickým zpožděním. Jednotka pro ztráty je W.',
+      'jsou součtem ztrát hysterezních, vodivostních a případně tzv. ionizačních. Jednotka pro ztráty je W/kg.',
+      'jsou součtem ztrát způsobených hysterezí, vodivostí a polarizačních ztrát. Jednotka pro ztráty je W.'
+    ],
+    ans: 0
+  },
+  {
+    id: 64, cat: 4, type: 'multi',
+    q: 'Pro dielektrické polarizační ztráty platí, že (vyberte jednu nebo více možností):',
+    options: [
+      'jsou úměrné velikosti vnitřní rezistivity',
+      'jsou nulové ve stejnosměrném poli',
+      'jejich podstatou je fázové zpoždění mezi vnějším elektrickým polem a elektrickou indukcí',
+      'nabývají maxima při frekvenci odpovídající převrácené hodnotě relaxační doby'
+    ],
+    ans: [1, 2, 3]
+  },
+  {
+    id: 65, cat: 4, type: 'mcq',
+    q: 'Mezi pomalé polarizace (relaxační) patří',
+    options: [
+      'dipólová a iontová-relaxační polarizace',
+      'mezivrstvová, samovolná (spontánní), trvalá (permanentní) a rezonanční polarizace',
+      'elektrostrikce, pyroelektrický a piezoelektrický jev',
+      'elektronová a iontová polarizace'
+    ],
+    ans: 0
+  },
+  {
+    id: 66, cat: 4, type: 'mcq',
+    q: 'Mezi rychlé polarizace patří',
+    options: [
+      'elektronová a iontová polarizace',
+      'mezivrstvová, samovolná (spontánní), trvalá (permanentní) a rezonanční polarizace',
+      'elektrostrikce, pyroelektrický a piezoelektrický jev',
+      'dipólová a iontová-relaxační polarizace'
+    ],
+    ans: 0
+  },
+  {
+    id: 67, cat: 4, type: 'mcq',
+    q: 'Vliv střídavého elektrického pole na vlastnosti dielektrika popisuje:',
+    options: [
+      'komplexní permitivita ve frekvenční závislosti',
+      'komplexní permeabilita ve frekvenční závislosti',
+      'statická relativní permitivita',
+      'dynamická dielektrická konstanta'
+    ],
+    ans: 0
+  },
+  {
+    id: 68, cat: 4, type: 'mcq',
+    q: 'Elektrostrikce se vyskytuje',
+    options: [
+      'u všech dielektrik a dochází ke změně geometrických rozměrů v závislosti na druhé mocnině intenzity elektrického pole E².',
+      'u krystalických anizotropních dielektrik. U obrácené elektrostrikce dochází ke změně geometrických rozměrů přímo úměrně velikosti elektrického pole E.',
+      'u přirozených elektretů a při změně teploty dochází ke změně polarizace.',
+      'u krystalických anizotropních dielektrik. U přímé elektrostrikce dochází ke změně geometrických rozměrů přímo úměrně velikosti elektrického pole E.'
+    ],
+    ans: 0
+  },
+  {
+    id: 69, cat: 4, type: 'mcq',
+    q: 'Obrácený piezoelektrický jev se vyskytuje',
+    options: [
+      'u krystalických anizotropních dielektrik. U tohoto jevu dochází ke změně geometrických rozměrů přímo úměrně velikosti přiloženého elektrického pole E.',
+      'u krystalických anizotropních dielektrik. U tohoto jevu dochází k vyvolání elektrické polarizace mechanickou deformací.',
+      'u všech dielektrik a dochází ke změně geometrických rozměrů v závislosti na druhé mocnině intenzity elektrického pole E².',
+      'u přirozených elektretů a při změně teploty dochází ke změně polarizace.'
+    ],
+    ans: 0
+  },
+  {
+    id: 70, cat: 4, type: 'mcq',
+    q: 'Mezi zvláštní polarizační jevy patří',
+    options: [
+      'elektrostrikce, pyroelektrický a piezoelektrický jev',
+      'dipólová a iontová-relaxační polarizace',
+      'mezivrstvová, samovolná (spontánní), trvalá (permanentní) a rezonanční polarizace',
+      'elektronová a iontová polarizace'
+    ],
+    ans: 0
+  },
+  {
+    id: 71, cat: 4, type: 'fill',
+    q: 'Doplňte slova tak, abyste klasifikovali následující Plynné izolanty:',
+    parts: [
+      'Obecné plyny – O₂, N₂, H₂, ...<br>',
+      { kind: 'text', ans: ['vzácné', 'vzacne'] }, ' plyny – Ar, Xe, Rn, ...<br>',
+      { kind: 'text', ans: ['elektronegativní', 'elektronegativni'] }, ' plyny – SF₆, freon – CCl₂F₂, ...'
+    ]
+  },
+  {
+    id: 72, cat: 4, type: 'fill',
+    q: 'Doplňte chybějící slova, abyste klasifikovali Kapalné izolanty:',
+    parts: [
+      { kind: 'text', ans: ['minerální', 'mineralni'] }, ' oleje – vyráběné z ropy<br>',
+      { kind: 'text', ans: ['rostlinné', 'rostlinne'] }, ' oleje – vyráběné lisováním a čištěním olejných plodů a semen, biologicky odbouratelné<br>',
+      'Syntetické izolační kapaliny – silikony,...'
+    ]
+  },
+  {
+    id: 73, cat: 4, type: 'multi',
+    q: 'Syntetické plasty mohou být vyráběny procesem (vyberte jednu nebo více možností):',
+    options: ['polymerace', 'polykondenzace', 'polyadice', 'polyiniciace'],
+    ans: [0, 1, 2]
+  },
+  {
+    id: 121, cat: 4, type: 'match',
+    q: 'Přiřaďte k základní dielektrické veličině její pojmenování:',
+    pairs: [
+      ['E', 'Intenzita elektrického pole'], ['ρᵥ', 'Vnitřní rezistivita'], ['tan δ', 'Ztrátový činitel'],
+      ['ε₀', 'Permitivita vakua'], ['χₑ', 'Elektrická susceptibilita'], ['P', 'Polarizace'],
+      ['εᵣ', 'Relativní permitivita'], ['α', 'Polarizovatelnost'], ['Eₚ', 'Elektrická pevnost'],
+      ['μ', 'Dipólový moment'], ['D', 'Elektrická indukce']
+    ]
+  },
+  {
+    id: 122, cat: 4, type: 'mcq',
+    q: 'Mezi zvláštní typy polarizace patří',
+    options: [
+      'mezivrstvová, samovolná (spontánní), trvalá (permanentní) a rezonanční polarizace.',
+      'elektrostrikce, pyroelektrický a piezoelektrický jev.',
+      'pouze elektronová a iontová elastická polarizace.',
+      'dipólová a iontová-relaxační polarizace.'
+    ],
+    ans: 0
+  },
+  {
+    id: 123, cat: 4, type: 'match',
+    q: 'Přiřaďte různým skupinám dielektrických materiálů charakteristické polarizační mechanismy:',
+    pairs: [
+      ['Všechny látky', 'Polarizace elektronová'],
+      ['Iontové krystaly', 'Polarizace iontová'],
+      ['Látky s polárními molekulami', 'Polarizace dipólová'],
+      ['Amorfní alkalická skla', 'Polarizace iontová-relaxační'],
+      ['Izolanty obsahující makroskopické nehomogenity (vzduchové dutiny)', 'Polarizace mezivrstvová']
+    ]
+  },
+  {
+    id: 124, cat: 4, type: 'mcq',
+    q: 'Vznik doménové struktury ve feroelektrické látce (při působení elektrického pole) je charakteristický rys pro',
+    options: ['spontánní polarizaci', 'elektronovou polarizaci', 'mezivrstvovou polarizaci', 'elektrostrikci'],
+    ans: 0
+  },
+  {
+    id: 125, cat: 4, type: 'mcq',
+    q: 'Pyroelektrický jev se vyskytuje',
+    options: [
+      'u přirozených elektretů a při změně teploty dochází ke změně polarizace.',
+      'u všech dielektrik a rozměry se mění úměrně E².',
+      'u krystalických dielektrik při působení střídavého magnetického pole.',
+      'pouze u plynných izolantů při vysokém tlaku.'
+    ],
+    ans: 0
+  },
+  {
+    id: 126, cat: 4, type: 'mcq',
+    q: 'Přímý piezoelektrický jev se vyskytuje',
+    options: [
+      'u krystalických anizotropních dielektrik. U tohoto jevu dochází k vyvolání elektrické polarizace mechanickou deformací.',
+      'u krystalických anizotropních dielektrik. U tohoto jevu dochází ke změně geometrických rozměrů přímo úměrně velikosti přiloženého pole E.',
+      'u všech izotropních dielektrik a projevuje se změnou rozměrů úměrně E².',
+      'u kapalných dielektrik při průchodu stejnosměrného proudu.'
+    ],
+    ans: 0
+  },
+  {
+    id: 127, cat: 4, type: 'mcq',
+    q: 'Paschenova křivka udává:',
+    options: [
+      'závislost zápalného napětí U_z na součinu tlaku plynu p a vzdálenosti elektrod d.',
+      'závislost ztrátového činitele tg δ na teplotě a frekvenci.',
+      'závislost měrné vodivosti elektrolytu na koncentraci iontů.',
+      'závislost permitivity feroelektrik na Curieově teplotě.'
+    ],
+    ans: 0
+  },
+  {
+    id: 128, cat: 4, type: 'match',
+    q: 'K jednotlivým skupinám materiálů přiřaďte typické zástupce:',
+    pairs: [
+      ['Syntetické makromolekulární látky', 'Polypropylen'],
+      ['Anorganické izolanty', 'Muskovit, Flogopit'],
+      ['Elektronegativní plyny', 'Fluorid sírový – SF6'],
+      ['Vzácné plyny', 'Argon'],
+      ['Přírodní makromolekulární látky', 'Kalafuna']
+    ]
+  },
+  {
+    id: 129, cat: 4, type: 'mcq',
+    q: 'Podstatou mezivrstvové polarizace je:',
+    options: [
+      'pohyb volného náboje a jeho akumulace na hranicích nehomogenit.',
+      'deformace elektronových obalů atomů působením vnějšího pole.',
+      'výchylka kationtů a aniontů v dokonalé iontové mřížce.',
+      'natáčení trvalých molekulových dipólů v kapalině.'
+    ],
+    ans: 0
+  },
+  {
+    id: 130, cat: 4, type: 'mcq',
+    q: 'Čistě tepelný průraz v dielektriku vzniká:',
+    options: [
+      'vývojem tepla působením elektrického pole a následným postupným růstem volných nosičů elektrického náboje. Jedná se o pomalý rozvoj průrazu.',
+      'nárazovou ionizací při vysoké intenzitě pole a následným lavinovým výbojem (rychlý průraz).',
+      'výhradně při teplotách blízkých absolutní nule.',
+      'okamžitým mechanickým roztržením krystalu elektrostrikcí.'
+    ],
+    ans: 0
+  },
+  {
+    id: 131, cat: 4, type: 'mcq',
+    q: 'Čistě elektrický průraz v dielektriku vzniká:',
+    options: [
+      'nárazovou ionizací způsobenou vysokou intenzitou elektrického pole a následným lavinovým výbojem (v plynech) nebo porušením krystalické mřížky. Jedná se o rychlý typ průrazu.',
+      'pomalým zahříváním izolantu dielektrickými ztrátami až k jeho zuhelnatění.',
+      'dlouhodobým působením vlhkosti a chemickou korozí elektrod.',
+      'pouze při stejnosměrném napětí pod 10 V.'
+    ],
+    ans: 0
+  },
+  {
+    id: 132, cat: 4, type: 'match',
+    q: 'Seřaďte polarizační mechanismy podle jejich rychlosti od nejpomalejšího (1.) po nejrychlejší (4.):',
+    pairs: [
+      ['1. (nejpomalejší)', 'Mezivrstvová polarizace'],
+      ['2.', 'Polarizace iontová – relaxační'],
+      ['3.', 'Iontová polarizace'],
+      ['4. (nejrychlejší)', 'Elektronová polarizace']
+    ]
+  },
+  {
+    id: 133, cat: 4, type: 'multi',
+    q: 'Hodnota elektrické pevnosti Eₚ (vyberte jednu nebo více možností):',
+    options: [
+      'je odlišná pro rázovou elektrickou pevnost Eₚ nebo trvalou elektrickou pevnost Eₚ',
+      'postupně klesá s rostoucí dobou působení elektrického pole',
+      'není závislá na době působení elektrického pole',
+      'působením elektrického pole postupně narůstá'
+    ],
+    ans: [0, 1]
+  },
+  {
+    id: 134, cat: 4, type: 'fill',
+    q: 'Doplňte chybějící slova – Dielektrická polarizace:',
+    parts: [
+      'Polarizace je fyzikální jev, při němž se působením elektrického pole přemisťují elektricky ',
+      { kind: 'text', ans: ['vázané', 'vazane'] }, ' náboje, a obsahuje-li látka ',
+      { kind: 'text', ans: ['dipólové', 'dipolove'] }, ' molekuly, natáčejí se do směru pole. Výjimečně jsou i ',
+      { kind: 'text', ans: ['volné nosiče', 'volne nosice', 'volné', 'volne'] }, ' náboje příčinou polarizace. Mírou polarizace je vektor polarizace P a relativní ',
+      { kind: 'text', ans: ['permitivita'] }, ' ε′.'
+    ]
+  },
+
+  // === OKRUH 5: MAGNETICKÉ MATERIÁLY (20 otázek) ===
+  {
+    id: 74, cat: 5, type: 'dnd-formula',
+    q: 'Přetažením veličin vytvořte základní vztah mezi magnetickou indukcí a intenzitou magnetického pole (pro pořadí veličin použijte vzorec: obecné konstanty, závislé konstanty, nezávislé veličiny):',
+    ans: ['B', 'μ0', 'χM', 'H', 'μ0', 'μr', 'H'],
+    pool: ['E', 'μr', 'ε0', 'D', 'χM', 'χD', 'B', 'H', 'μ0', 'εr']
+  },
+  {
+    id: 75, cat: 5, type: 'match',
+    q: 'Přiřaďte k základní magnetické veličině její pojmenování:',
+    pairs: [
+      ['M', 'Vektor magnetizace'], ['μ₀', 'Permeabilita vakua'], ['B', 'Magnetická indukce'],
+      ['J', 'Vektor magnetické polarizace'], ['H', 'Intenzita magnetického pole'], ['μᵣ', 'Relativní permeabilita']
+    ]
+  },
+  {
+    id: 76, cat: 5, type: 'mcq',
+    q: 'Vyberte pravdivé prohlášení (diamagnetika):',
+    options: [
+      'Vložením diamagnetika do magnetického pole dojde k deformaci orbitu a k vytvoření magnetických momentů atomů. Jejich vektorovým součtem vznikne magnetizace látky, která má opačný směr než magnetické pole.',
+      'Vložením diamagnetika do magnetického pole dojde k pootočení magnetických momentů orbitů atomů. Jejich vektorovým součtem vznikne magnetizace látky, která má stejný směr jako magnetické pole.',
+      'Vložením diamagnetika do magnetického pole dojde k pootočení magnetických momentů orbitů atomů. Jejich vektorovým součtem vznikne magnetizace látky, která má opačný směr než magnetické pole.',
+      'Vložením diamagnetika do magnetického pole dojde k deformaci orbitu a k vytvoření magnetických momentů atomů. Jejich vektorovým součtem vznikne magnetizace látky, která má stejný směr jako magnetické pole.'
+    ],
+    ans: 0
+  },
+  {
+    id: 77, cat: 5, type: 'mcq',
+    q: 'Běžné diamagnetické látky jsou magnetickým polem:',
+    options: [
+      'slabě vytlačovány mimo magnetické pole',
+      'silně přitahovány dovnitř magnetického pole',
+      'neovlivňovány',
+      'vytlačovány dovnitř magnetického pole'
+    ],
+    ans: 0
+  },
+  {
+    id: 78, cat: 5, type: 'mcq',
+    q: 'Paramagnetické látky mají',
+    options: [
+      'nevykompenzované spinové i dráhové stavy.',
+      'nezaplněné kvantové stavy se spontánně orientovaným magnetickým momentem.',
+      'nezaplněné kvantové stavy se střídající se orientací magnetického momentu.',
+      'různě zaplněné kvantové stavy se střídající se orientací silného a slabého magnetického momentu.'
+    ],
+    ans: 0
+  },
+  {
+    id: 79, cat: 5, type: 'mcq',
+    q: 'Ferimagnetické látky mají',
+    options: [
+      'různě zaplněné vnitřní kvantové stavy se střídající se orientací silného a slabého magnetického momentu.',
+      'nezaplněné vnitřní kvantové stavy se střídající se orientací magnetického momentu.',
+      'nevykompenzované spinové i dráhové stavy.',
+      'nezaplněné vnitřní kvantové stavy se spontánně stejně orientovaným magnetickým momentem.'
+    ],
+    ans: 0
+  },
+  {
+    id: 80, cat: 5, type: 'mcq',
+    q: 'Antiferomagnetické látky mají',
+    options: [
+      'nezaplněné vnitřní kvantové stavy se střídající se orientací magnetického momentu.',
+      'nevykompenzované spinové i dráhové stavy.',
+      'různě zaplněné vnitřní kvantové stavy se střídající se orientací silného a slabého magnetického momentu.',
+      'nezaplněné vnitřní kvantové stavy se spontánně stejně orientovaným magnetickým momentem.'
+    ],
+    ans: 0
+  },
+  {
+    id: 81, cat: 5, type: 'mcq',
+    q: 'Vyberte pravdivé prohlášení (feromagnetika):',
+    options: [
+      'Feromagnetika jsou látky s doménovými oblastmi, v nichž jsou vnitřní nevykompenzované spinové momenty atomů spontánně paralelně orientovány v důsledku působení výměnných sil mezi spinovými momenty sousedních atomů ve stejných doménách.',
+      'Feromagnetika jsou látky s doménovými oblastmi, v nichž jsou vykompenzované spinové i dráhové momenty v důsledku působení výměnných sil mezi spinovými momenty sousedních atomů v sousedních doménách.',
+      'Feromagnetika jsou látky bez doménové struktury s vykompenzovanými spinovými i dráhovými momenty v důsledku působení výměnných sil mezi spinovými momenty sousedních atomů.',
+      'Feromagnetika jsou látky s doménovými oblastmi, v nichž jsou nevykompenzované spinové i dráhové momenty.'
+    ],
+    ans: 0
+  },
+  {
+    id: 82, cat: 5, type: 'mcq',
+    q: 'Feromagnetické látky mají',
+    options: [
+      'nevykompenzované spinové momenty na některé z vnitřních vrstev elektronového obalu a vykompenzované dráhové momenty.',
+      'různě zaplněné kvantové magnetické stavy se střídající orientací silného a slabého magnetického momentu v krystalické struktuře.',
+      'zaplněné spinové kvantové stavy s nulovým magnetickým momentem.',
+      'nezaplněné spinové kvantové stavy se střídající orientací magnetického momentu v krystalické struktuře.'
+    ],
+    ans: 0
+  },
+  {
+    id: 83, cat: 5, type: 'match-svg',
+    q: 'Přiřaďte název křivky:',
+    pairs: [
+      { key: 'ferro_init', label: 'Křivka prvotní magnetizace feromagnetik', svg: () => svgMagCurve('ferro_init') },
+      { key: 'para', label: 'Magnetizace paramagnetik', svg: () => svgMagCurve('para') },
+      { key: 'dia', label: 'Magnetizace diamagnetik', svg: () => svgMagCurve('dia') },
+      { key: 'soft', label: 'Hysterezní smyčka magneticky měkkého materiálu', svg: () => svgMagCurve('soft') },
+      { key: 'hard', label: 'Hysterezní smyčka magneticky tvrdého materiálu', svg: () => svgMagCurve('hard') }
+    ]
+  },
+  {
+    id: 84, cat: 5, type: 'match',
+    q: 'Vlastnosti magneticky měkkých materiálů:',
+    pairs: [
+      ['koercitivní síla', 'malá'],
+      ['počáteční permeabilita', 'velká'],
+      ['maximální permeabilita', 'velká'],
+      ['remanentní indukce', 'velká'],
+      ['hysterezní ztráty', 'nízké'],
+      ['nasycení v poměrně slabých magnetických polích', 'snadkost']
+    ],
+    allChoices: ['malá', 'velká', 'nízké', 'vysoké', 'snadkost', 'obtížnost'],
+  },
+  {
+    id: 85, cat: 5, type: 'dnd-bh',
+    q: 'Přiřaďte odpovídající permeability na křivce prvotní magnetizace:',
+    slots: [
+      { ans: 'μr blížící se k μr vakua', x: 79, y: 14.0, color: '#0284c7' },
+      { ans: 'μr maximální',             x: 79, y: 34.7, color: '#7c3aed' },
+      { ans: 'μr diferenciální',         x: 79, y: 65.0, color: '#d97706' },
+      { ans: 'μr počáteční',             x: 79, y: 81.3, color: '#059669' }
+    ]
+  },
+  {
+    id: 86, cat: 5, type: 'mcq',
+    q: 'Magnetické ztráty hysterezí jsou:',
+    options: [
+      'přímo úměrné frekvenci magnetického pole',
+      'přímo úměrné druhé mocnině frekvence magnetického pole',
+      'přímo úměrné odmocnině frekvence magnetického pole',
+      'nepřímo úměrné frekvenci magnetického pole'
+    ],
+    ans: 0
+  },
+  {
+    id: 87, cat: 5, type: 'mcq',
+    q: 'Snížit ztráty vířivými proudy lze',
+    options: [
+      'snížením tloušťky plechů (materiálů), zvýšením rezistivity (např. přidáním křemíku ...)',
+      'zvýšením tloušťky plechů (materiálů), zvýšením rezistivity (např. přidáním křemíku ...)',
+      'snížením tloušťky plechů (materiálů), snížením rezistivity (např. přidáním mědi ...)',
+      'použitím magneticky měkkých materiálů'
+    ],
+    ans: 0
+  },
+  {
+    id: 135, cat: 5, type: 'match',
+    q: 'Přiřaďte k základní magnetické veličině její jednotku:',
+    pairs: [
+      ['μ₀', 'H/m – Henry na metr'], ['μᵣ', '[-] – Bezrozměrné'], ['B', 'T – Tesla'],
+      ['H', 'A/m – Ampér na metr'], ['M', 'A/m – Ampér na metr'], ['J', 'T – Tesla']
+    ]
+  },
+  {
+    id: 136, cat: 5, type: 'mcq',
+    q: 'Celkové ztráty magnetického pole v materiálu',
+    options: [
+      'jsou součtem ztrát hysterezí, vířivými proudy a ztráty magnetickým zpožděním. Jednotka pro ztráty je W/kg.',
+      'jsou součtem ztrát vodivostí, polarizací a ionizací. Jednotka je W/kg.',
+      'jsou tvořeny pouze hysterezními ztrátami a měří se v J/m³.',
+      'jsou v kovových jádrech nulové při jakékoli frekvenci.'
+    ],
+    ans: 0
+  },
+  {
+    id: 137, cat: 5, type: 'mcq',
+    q: 'Běžné paramagnetické látky jsou magnetickým polem:',
+    options: [
+      'slabě přitahovány dovnitř magnetického pole',
+      'slabě vytlačovány mimo magnetické pole',
+      'silně trvale zmagnetovány i po vypnutí pole',
+      'zcela neovlivňovány'
+    ],
+    ans: 0
+  },
+  {
+    id: 138, cat: 5, type: 'mcq',
+    q: 'Magnetické ztráty vířivými proudy jsou:',
+    options: [
+      'přímo úměrné druhé mocnině frekvence magnetického pole',
+      'přímo úměrné první mocnině frekvence magnetického pole',
+      'nepřímo úměrné frekvenci magnetického pole',
+      'nezávislé na frekvenci magnetického pole'
+    ],
+    ans: 0
+  },
+  {
+    id: 139, cat: 5, type: 'mcq',
+    q: 'Vyberte pravdivé prohlášení (paramagnetika):',
+    options: [
+      'Vložením paramagnetika do magnetického pole dojde k pootočení existujících magnetických spinových i dráhových momentů. Jejich vektorovým součtem vznikne magnetizace látky, která má stejný směr jako magnetické pole.',
+      'Vložením paramagnetika do magnetického pole dojde k deformaci orbitů a magnetizace má opačný směr než magnetické pole.',
+      'Paramagnetika obsahují spontánně zmagnetované domény oddělené Blochovými stěnami.',
+      'Paramagnetika mají vykompenzované spinové i dráhové momenty a vykazují μᵣ < 1.'
+    ],
+    ans: 0
+  },
+  {
+    id: 140, cat: 5, type: 'fill',
+    q: 'Vepište chybějící slova k jednotlivým oblastem magnetizace na křivce prvotní magnetizace:',
+    svg: () => svgBlochDomains(),
+    parts: [
+      '– oblast I.: Vratné posuny ', { kind: 'text', ans: ['Blochových', 'blochovych'] }, ' stěn mezi doménami<br>',
+      '– oblast II.: Nevratné posuny ', { kind: 'text', ans: ['Blochových', 'blochovych'] }, ' stěn mezi doménami<br>',
+      '– oblast III.: ', { kind: 'text', ans: ['stáčení', 'staceni'] }, ' vektoru magnetické polarizace domén ve směru pole<br>',
+      '– oblast IV.: oblast ', { kind: 'text', ans: ['nasycení', 'nasyceni'] }
+    ]
+  }
+  ,{
+    id: 141, cat: 3, type: 'fill',
+    q: 'Doplňte chybějící slova – Fermiho hladina:',
+    parts: [
+      'V polovodiči N typu se Fermiho hladina nachází v ', { kind: 'text', ans: ['horní', 'horni'] },
+      ' polovině zakázaného pásu, ', { kind: 'text', ans: ['nad'] },
+      ' Fermiho hladinou vlastního polovodiče Wᵢ. V polovodiči P typu se Fermiho hladina nachází v ',
+      { kind: 'text', ans: ['dolní', 'dolni', 'spodní', 'spodni'] },
+      ' polovině zakázaného pásu, ', { kind: 'text', ans: ['pod'] },
+      ' Fermiho hladinou vlastního polovodiče Wᵢ. Pokud se Fermiho hladina přiblíží o méně než 3kT k pásu vodivostnímu, jedná se o ',
+      { kind: 'text', ans: ['degenerovaný', 'degenerovany'] },
+      ' polovodič N typu, označovaný symbolem <strong>N⁺</strong>. V případě, že se Fermiho hladina přiblíží o méně než 3kT k pásu valenčnímu, jedná se o ',
+      { kind: 'text', ans: ['degenerovaný', 'degenerovany'] },
+      ' polovodič P typu, pro který se používá symbol <strong>P⁺</strong>.'
+    ]
+  },
+  {
+    id: 142, cat: 3, type: 'fill',
+    q: 'Doplňte chybějící slova – Einsteinův vztah:',
+    parts: [
+      '<strong>Poměr</strong> Difuzního koeficientu elektronů a elektronové ',
+      { kind: 'text', ans: ['pohyblivosti'] },
+      ' se <strong>rovná poměru</strong> Difuzního koeficientu děr a děrové ',
+      { kind: 'text', ans: ['pohyblivosti'] },
+      '. Tento poměr je přímo úměrný absolutní teplotě a nazývá se ',
+      { kind: 'text', ans: ['teplotní', 'teplotni'] },
+      ' voltekvivalent.'
+    ]
+  }
+];
+
+const CAT_NAMES = {
+  1: 'Stavba atomů, molekul a látek',
+  2: 'Vodivé, odporové materiály a plasty',
+  3: 'Polovodičové materiály',
+  4: 'Dielektrické a izolační materiály',
+  5: 'Magnetické materiály'
+};
+
+// ============================================================
+// ENGINE, LEITNER STATISTIKY, PROHLÍŽEČ & ZKRATKY
+// ============================================================
+const LS_KEY = 'bpc_mpe_stats_v2';
+let statsMap = JSON.parse(localStorage.getItem(LS_KEY) || '{}');
+let state = { deck: [], idx: 0, mode: 'instant', answers: {}, checked: {}, optionOrders: {}, pickedTile: null, timerSec: 0, timerHandle: null };
+
+function isWeak(id) {
+  const s = statsMap[id];
+  return s && s.wrong > 0 && s.streak < 2;
+}
+function saveStats() {
+  localStorage.setItem(LS_KEY, JSON.stringify(statsMap));
+  updateHomeStats();
+}
+function recordResult(id, ok) {
+  if (!statsMap[id]) statsMap[id] = { seen: 0, wrong: 0, streak: 0 };
+  statsMap[id].seen++;
+  if (ok) statsMap[id].streak++;
+  else { statsMap[id].wrong++; statsMap[id].streak = 0; }
+}
+function clearWrongHistory() {
+  if (!confirm('Opravdu vymazat veškerou historii procvičování?')) return;
+  statsMap = {};
+  saveStats();
+}
+function exportProgress() {
+  const blob = new Blob([JSON.stringify(statsMap, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'mpe_pokrok.json';
+  a.click();
+}
+function importProgress(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (typeof data === 'object' && data !== null) { statsMap = data; saveStats(); alert('Pokrok úspěšně nahrán.'); }
+    } catch { alert('Neplatný JSON soubor.'); }
+  };
+  reader.readAsText(file);
+}
+
+function initCategoryDropdowns() {
+  const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+  QUESTIONS.forEach(q => counts[q.cat]++);
+  const sel = document.getElementById('selCategory');
+  const bSel = document.getElementById('browserCat');
+  const optsHtml = `<option value="ALL">Všechny okruhy (${QUESTIONS.length} otázek)</option>` +
+    Object.keys(CAT_NAMES).map(k => `<option value="${k}">${k}. ${CAT_NAMES[k]} (${counts[k]})</option>`).join('');
+  sel.innerHTML = optsHtml;
+  bSel.innerHTML = optsHtml;
+  document.getElementById('totalQCount').textContent = QUESTIONS.length;
+  document.getElementById('hdrProgress').textContent = `Připraveno ${QUESTIONS.length} otázek`;
+}
+
+function updateHomeStats() {
+  const weakCount = QUESTIONS.filter(q => isWeak(q.id)).length;
+  const mastered = QUESTIONS.filter(q => statsMap[q.id] && statsMap[q.id].streak >= 2).length;
+  document.getElementById('weakCountLbl').textContent = weakCount;
+  const el = document.getElementById('statsSummary');
+  el.innerHTML = weakCount === 0 && mastered === 0
+    ? 'Zatím bez záznamů'
+    : `Zvládnuto: <strong>${mastered}/${QUESTIONS.length}</strong> | Slabé: <span class="badge-wrong">${weakCount}</span>`;
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function normStr(s) {
+  return String(s || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
+}
+
+function startQuiz(customDeck = null) {
+  if (QUESTIONS.length === 0) { alert('Nejdříve vlož pole otázek (Část 2/2) do kódu!'); return; }
+  const cat = document.getElementById('selCategory').value;
+  const countSel = document.getElementById('selCount').value;
+  const mode = document.getElementById('selMode').value;
+
+  let pool = customDeck ? [...customDeck] : [...QUESTIONS];
+  if (!customDeck) {
+    if (cat !== 'ALL') pool = pool.filter(q => String(q.cat) === cat);
+    if (countSel === 'WEAK') {
+      pool = pool.filter(q => isWeak(q.id));
+      if (pool.length === 0) { alert('Nemáš žádné slabé otázky v tomto okruhu!'); return; }
+      pool = shuffle(pool);
+    } else if (countSel === 'DND') {
+      pool = shuffle(pool.filter(q => q.type.startsWith('dnd') || q.type === 'match-svg' || !!q.svg));
+    } else if (countSel === 'ALL_SEQ') {
+      // keep order
+    } else if (countSel === 'ALL') {
+      pool = shuffle(pool);
+    } else {
+      pool = shuffle(pool).slice(0, Math.min(Number(countSel), pool.length));
+    }
+  }
+
+  state = { deck: pool, idx: 0, mode, answers: {}, checked: {}, optionOrders: {}, pickedTile: null, timerSec: 0, timerHandle: state.timerHandle };
+  pool.forEach(q => {
+    if (q.type === 'mcq' || q.type === 'multi') state.optionOrders[q.id] = shuffle(q.options.map((_, i) => i));
+    else if (q.type === 'match') state.optionOrders[q.id] = shuffle(q.allChoices || [...new Set(q.pairs.map(p => p[1]))]);
+    else if (q.type === 'match-svg') state.optionOrders[q.id] = shuffle(q.pairs.map(p => p.label));
+    else if (q.type === 'dnd-cards') state.optionOrders[q.id] = shuffle([...q.slots.map(s => s.id), ...(q.extraPool || [])]);
+    else if (q.type === 'dnd-bh') state.optionOrders[q.id] = shuffle(q.slots.map(s => s.ans));
+  });
+
+  if (state.timerHandle) clearInterval(state.timerHandle);
+  state.timerHandle = setInterval(() => {
+    state.timerSec++;
+    const m = String(Math.floor(state.timerSec / 60)).padStart(2, '0'), s = String(state.timerSec % 60).padStart(2, '0');
+    document.getElementById('hdrTimer').textContent = `⏱ ${m}:${s}`;
+  }, 1000);
+
+  ['homeScreen', 'summaryScreen', 'browserScreen'].forEach(id => document.getElementById(id).classList.add('hidden'));
+  document.getElementById('quizScreen').classList.remove('hidden');
+  document.getElementById('hdrTimer').classList.remove('hidden');
+  document.getElementById('btnBackMenu').style.display = 'inline-flex';
+  renderNav(); renderQuestion();
+}
+
+function goHome() {
+  if (state.timerHandle) clearInterval(state.timerHandle);
+  ['quizScreen', 'summaryScreen', 'browserScreen'].forEach(id => document.getElementById(id).classList.add('hidden'));
+  document.getElementById('homeScreen').classList.remove('hidden');
+  document.getElementById('hdrTimer').classList.add('hidden');
+  document.getElementById('btnBackMenu').style.display = 'none';
+  document.getElementById('hdrProgress').textContent = `Připraveno ${QUESTIONS.length} otázek`;
+  updateHomeStats();
+}
+
+function renderNav() {
+  const nav = document.getElementById('quizNav'); nav.innerHTML = '';
+  state.deck.forEach((q, i) => {
+    const btn = document.createElement('button'); btn.className = 'nav-dot'; btn.textContent = i + 1;
+    if (i === state.idx) btn.classList.add('active');
+    const chk = state.checked[q.id];
+    if (chk) btn.classList.add(chk.ok ? 'correct' : 'wrong');
+    else if (hasAnswer(q.id)) btn.classList.add('answered');
+    btn.onclick = () => { state.idx = i; state.pickedTile = null; renderNav(); renderQuestion(); };
+    nav.appendChild(btn);
+  });
+  document.getElementById('hdrProgress').textContent = `Otázka ${state.idx + 1} / ${state.deck.length}`;
+}
+
+function hasAnswer(qId) {
+  const a = state.answers[qId];
+  if (a === undefined || a === null) return false;
+  if (Array.isArray(a)) return a.some(x => x !== null && x !== '');
+  if (typeof a === 'object') return Object.values(a).some(x => x !== null && x !== '');
+  return true;
+}
+
+function renderQuestion() {
+  const q = state.deck[state.idx], card = document.getElementById('questionCard'), chk = state.checked[q.id], isLocked = !!chk;
+  let html = `
+    <div class="q-meta">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <span class="q-cat">${CAT_NAMES[q.cat]}</span>
+        ${q.type === 'multi' ? '<span class="q-multi-tag">Více odpovědí (penalizace za chybu)</span>' : ''}
+      </div>
+      <span class="q-num">Úloha ${state.idx + 1} z ${state.deck.length} (ID #${q.id})</span>
+    </div>
+    <div class="q-text">${q.q}</div>
+    ${q.svg ? `<div class="q-figure">${q.svg()}</div>` : ''}
+    <div id="qBody"></div>
+  `;
+  if (chk) {
+    html += `<div class="feedback-box ${chk.ok ? 'ok' : 'bad'}"><strong>${chk.ok ? '✅ Správně!' : '❌ Nesprávně / neúplně.'}</strong> ${chk.msg || ''}</div>`;
+    if (q.note) html += `<div class="note-box">⚠ <strong>Poznámka k látce:</strong> ${q.note}</div>`;
+  }
+  html += `<div class="actions-bar">
+    <div style="display:flex; gap:8px;">
+      <button class="btn btn-outline" onclick="prevQ()" ${state.idx === 0 ? 'disabled' : ''}>← Předchozí</button>
+      <button class="btn btn-outline" onclick="nextQ()" ${state.idx === state.deck.length - 1 ? 'disabled' : ''}>Další →</button>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      ${state.mode === 'instant' && !chk ? `<button class="btn btn-blue" onclick="checkCurrent()">✔ Zkontrolovat</button>` : ''}
+      ${state.mode === 'exam' || state.idx === state.deck.length - 1 ? `<button class="btn btn-primary" onclick="finishExam()">🏁 Vyhodnotit test</button>` : ''}
+    </div>
+  </div>
+  <div class="kbd-hint">Zkratky: <code>1–5</code> výběr odpovědi, <code>Enter</code> kontrola / další, <code>←</code> / <code>→</code> navigace</div>`;
+
+  card.innerHTML = html;
+  const body = document.getElementById('qBody');
+  if (q.type === 'mcq' || q.type === 'multi') renderMcq(q, body, isLocked, chk);
+  else if (q.type === 'fill') renderFill(q, body, isLocked, chk);
+  else if (q.type === 'match') renderMatch(q, body, isLocked, chk);
+  else if (q.type === 'match-svg') renderMatchSvg(q, body, isLocked, chk);
+  else if (q.type === 'dnd-orbital') renderDndOrbital(q, body, isLocked, chk);
+  else if (q.type === 'dnd-formula') renderDndFormula(q, body, isLocked, chk);
+  else if (q.type === 'dnd-cards') renderDndCards(q, body, isLocked, chk);
+  else if (q.type === 'dnd-bh') renderDndBH(q, body, isLocked, chk);
+}
+
+function prevQ() { if (state.idx > 0) { state.idx--; state.pickedTile = null; renderNav(); renderQuestion(); } }
+function nextQ() { if (state.idx < state.deck.length - 1) { state.idx++; state.pickedTile = null; renderNav(); renderQuestion(); } }
+
+function renderMcq(q, body, locked, chk) {
+  const order = state.optionOrders[q.id], isMulti = q.type === 'multi', cur = state.answers[q.id] ?? (isMulti ? [] : null);
+  const wrap = document.createElement('div'); wrap.className = 'choices';
+  order.forEach((origIdx, dispIdx) => {
+    const label = document.createElement('label'); label.className = 'choice-item';
+    const isSel = isMulti ? cur.includes(origIdx) : cur === origIdx;
+    if (isSel) label.classList.add('selected');
+    if (chk) {
+      const isRightOpt = isMulti ? q.ans.includes(origIdx) : q.ans === origIdx;
+      if (isRightOpt) label.classList.add('correct-ans');
+      else if (isSel && !isRightOpt) label.classList.add('wrong-ans');
+    }
+    const inp = document.createElement('input'); inp.type = isMulti ? 'checkbox' : 'radio'; inp.name = `q_${q.id}`; inp.checked = isSel; inp.disabled = locked;
+    inp.onchange = () => {
+      if (isMulti) {
+        const set = new Set(state.answers[q.id] || []);
+        if (inp.checked) set.add(origIdx); else set.delete(origIdx);
+        state.answers[q.id] = [...set];
+      } else state.answers[q.id] = origIdx;
+      renderNav(); renderQuestion();
+    };
+    const span = document.createElement('span');
+    span.innerHTML = `<strong>${dispIdx + 1})</strong> ${q.options[origIdx]}`;
+    label.appendChild(inp); label.appendChild(span); wrap.appendChild(label);
+  });
+  body.appendChild(wrap);
+}
+
+function renderFill(q, body, locked, chk) {
+  const cur = state.answers[q.id] || {}, div = document.createElement('div'); div.className = 'fill-body';
+  let fieldIdx = 0;
+  const evalMap = chk ? evaluateFillFields(q, cur) : null;
+  q.parts.forEach(part => {
+    if (typeof part === 'string') { const sp = document.createElement('span'); sp.innerHTML = part; div.appendChild(sp); }
+    else {
+      const idx = fieldIdx++;
+      if (part.kind === 'text') {
+        const inp = document.createElement('input'); inp.type = 'text'; inp.className = 'inline-input';
+        inp.value = cur[idx] || ''; inp.disabled = locked; inp.placeholder = '...';
+        if (chk) inp.classList.add(evalMap[idx] ? 'field-ok' : 'field-bad');
+        inp.oninput = () => { if (!state.answers[q.id]) state.answers[q.id] = {}; state.answers[q.id][idx] = inp.value; renderNav(); };
+        div.appendChild(inp);
+      } else {
+        const sel = document.createElement('select'); sel.className = 'inline-select'; sel.disabled = locked;
+        sel.innerHTML = `<option value="">-- vyber --</option>` + part.opts.map(o => `<option value="${o}" ${cur[idx]===o?'selected':''}>${o}</option>`).join('');
+        if (chk) sel.classList.add(evalMap[idx] ? 'field-ok' : 'field-bad');
+        sel.onchange = () => { if (!state.answers[q.id]) state.answers[q.id] = {}; state.answers[q.id][idx] = sel.value; renderNav(); };
+        div.appendChild(sel);
+      }
+    }
+  });
+  body.appendChild(div);
+}
+
+function renderMatch(q, body, locked, chk) {
+  const cur = state.answers[q.id] || {}, choices = state.optionOrders[q.id], list = document.createElement('div'); list.className = 'match-list';
+  q.pairs.forEach(([left, right], i) => {
+    const row = document.createElement('div'); row.className = 'match-row';
+    const lbl = document.createElement('div'); lbl.style.fontWeight = '700'; lbl.textContent = left;
+    const sel = document.createElement('select'); sel.disabled = locked;
+    sel.innerHTML = `<option value="">-- vyber --</option>` + choices.map(c => `<option value="${c}" ${cur[i]===c?'selected':''}>${c}</option>`).join('');
+    if (chk) sel.classList.add(cur[i] === right ? 'field-ok' : 'field-bad');
+    sel.onchange = () => { if (!state.answers[q.id]) state.answers[q.id] = {}; state.answers[q.id][i] = sel.value; renderNav(); };
+    row.appendChild(lbl); row.appendChild(sel); list.appendChild(row);
+  });
+  body.appendChild(list);
+}
+
+function renderMatchSvg(q, body, locked, chk) {
+  const cur = state.answers[q.id] || {}, choices = state.optionOrders[q.id], list = document.createElement('div'); list.className = 'match-list';
+  q.pairs.forEach((p, i) => {
+    const row = document.createElement('div'); row.className = 'match-row';
+    const pic = document.createElement('div'); pic.style.textAlign = 'center'; pic.innerHTML = p.svg();
+    const sel = document.createElement('select'); sel.disabled = locked;
+    sel.innerHTML = `<option value="">-- vyber název křivky --</option>` + choices.map(c => `<option value="${c}" ${cur[i]===c?'selected':''}>${c}</option>`).join('');
+    if (chk) sel.classList.add(cur[i] === p.label ? 'field-ok' : 'field-bad');
+    sel.onchange = () => { if (!state.answers[q.id]) state.answers[q.id] = {}; state.answers[q.id][i] = sel.value; renderNav(); };
+    row.appendChild(pic); row.appendChild(sel); list.appendChild(row);
+  });
+  body.appendChild(list);
+}
+
+function makeDraggableTile(key, html, isPicked, onPick) {
+  const t = document.createElement('div'); t.className = 'dnd-tile' + (isPicked ? ' active-pick' : ''); t.innerHTML = html; t.draggable = true;
+  t.ondragstart = (e) => { e.dataTransfer.setData('text/plain', key); state.pickedTile = { key }; };
+  t.onclick = () => onPick(key);
+  return t;
+}
+
+function setupDropZone(zone, currentKey, renderFn, locked, isOk, onDropKey, onClear) {
+  if (currentKey) zone.classList.add('filled');
+  if (isOk === true) zone.classList.add('zone-ok');
+  if (isOk === false) zone.classList.add('zone-bad');
+  zone.innerHTML = currentKey ? renderFn(currentKey) : `<span style="color:#94a3b8;font-size:0.78rem;">sem</span>`;
+  if (locked) return;
+  zone.ondragover = (e) => { e.preventDefault(); zone.classList.add('drag-over'); };
+  zone.ondragleave = () => zone.classList.remove('drag-over');
+  zone.ondrop = (e) => {
+    e.preventDefault(); zone.classList.remove('drag-over');
+    const key = e.dataTransfer.getData('text/plain') || (state.pickedTile && state.pickedTile.key);
+    if (key) onDropKey(key);
+  };
+  zone.onclick = () => {
+    if (state.pickedTile && state.pickedTile.key) onDropKey(state.pickedTile.key);
+    else if (currentKey) onClear();
+  };
+}
+
+const ORBITAL_POOL = [
+  { id: 's_w', t: 's', c: 'w' }, { id: 's1_w', t: 's1', c: 'w' }, { id: 's2_w', t: 's2', c: 'w' },
+  { id: 's_b', t: 's', c: 'b' }, { id: 's1_b', t: 's1', c: 'b' }, { id: 's2_b', t: 's2', c: 'b' },
+  { id: 'p_b', t: 'p', c: 'b' }, { id: 'p1_b', t: 'p1', c: 'b' }, { id: 'p2_b', t: 'p2', c: 'b' },
+  { id: 's_g', t: 's', c: 'g' }, { id: 's1_g', t: 's1', c: 'g' }, { id: 's2_g', t: 's2', c: 'g' },
+  { id: 'p_g', t: 'p', c: 'g' }, { id: 'p1_g', t: 'p1', c: 'g' }, { id: 'p2_g', t: 'p2', c: 'g' },
+  { id: 'd1_g', t: 'd1', c: 'g' }, { id: 'd2_g', t: 'd2', c: 'g' }
+];
+const ORB_LABELS = ['1s','2s','2pₓ','2pᵧ','2p_z','3s','3pₓ','3pᵧ','3p_z'];
+function renderOrbTileSvg(id) { const item = ORBITAL_POOL.find(x => x.id === id); return item ? svgOrbitalTile(item.t, item.c) : id; }
+
+function renderDndOrbital(q, body, locked, chk) {
+  const cur = state.answers[q.id] || Array(9).fill(null);
+  body.innerHTML = `<div class="dnd-hint">Přetáhni dlaždici do pole (nebo naklikej). Dlaždice lze použít opakovaně. Kliknutím na pole ho vyčistíš.</div>`;
+  const slotsDiv = document.createElement('div'); slotsDiv.className = 'orbital-slots';
+  for (let i = 0; i < 9; i++) {
+    const wrap = document.createElement('div'); wrap.className = 'orbital-slot-wrap';
+    const lbl = document.createElement('div'); lbl.className = 'orbital-slot-label'; lbl.textContent = ORB_LABELS[i];
+    const z = document.createElement('div'); z.className = 'drop-zone'; z.style.minWidth = '48px'; z.style.minHeight = '64px';
+    setupDropZone(z, cur[i], renderOrbTileSvg, locked, chk ? (cur[i] === q.ans[i]) : null,
+      (key) => { const a = [...(state.answers[q.id] || Array(9).fill(null))]; a[i] = key; state.answers[q.id] = a; state.pickedTile = null; renderNav(); renderQuestion(); },
+      () => { const a = [...(state.answers[q.id] || Array(9).fill(null))]; a[i] = null; state.answers[q.id] = a; renderNav(); renderQuestion(); }
+    );
+    wrap.appendChild(lbl); wrap.appendChild(z); slotsDiv.appendChild(wrap);
+  }
+  body.appendChild(slotsDiv);
+  if (!locked) {
+    const poolDiv = document.createElement('div'); poolDiv.className = 'dnd-pool';
+    ORBITAL_POOL.forEach(item => {
+      const tile = makeDraggableTile(item.id, svgOrbitalTile(item.t, item.c), state.pickedTile && state.pickedTile.key === item.id,
+        (k) => { state.pickedTile = (state.pickedTile && state.pickedTile.key === k) ? null : { key: k }; renderQuestion(); });
+      tile.style.padding = '3px'; poolDiv.appendChild(tile);
+    });
+    body.appendChild(poolDiv);
+  }
+}
+
+const FORMULA_FMT = { 'μ0': 'μ₀', 'μr': 'μᵣ', 'ε0': 'ε₀', 'εr': 'εᵣ', 'χM': 'χ<sub>M</sub>', 'χD': 'χ<sub>D</sub>' };
+function fmtSym(s) { return FORMULA_FMT[s] || s; }
+
+function renderDndFormula(q, body, locked, chk) {
+  const cur = state.answers[q.id] || Array(7).fill(null);
+  body.innerHTML = `<div class="dnd-hint">Přetáhni (nebo naklikej) veličiny do prázdných polí vzorce.</div>`;
+  const row = document.createElement('div'); row.className = 'formula-row';
+  const makeZone = (idx) => {
+    const z = document.createElement('span'); z.className = 'drop-zone'; z.style.minWidth = '50px'; z.style.minHeight = '42px';
+    setupDropZone(z, cur[idx], fmtSym, locked, chk ? (cur[idx] === q.ans[idx]) : null,
+      (key) => { const a = [...(state.answers[q.id] || Array(7).fill(null))]; a[idx] = key; state.answers[q.id] = a; state.pickedTile = null; renderNav(); renderQuestion(); },
+      () => { const a = [...(state.answers[q.id] || Array(7).fill(null))]; a[idx] = null; state.answers[q.id] = a; renderNav(); renderQuestion(); }
+    );
+    return z;
+  };
+  row.appendChild(makeZone(0)); row.insertAdjacentHTML('beforeend', '<span>=</span>'); row.appendChild(makeZone(1));
+  row.insertAdjacentHTML('beforeend', '<span>( 1 +</span>'); row.appendChild(makeZone(2)); row.insertAdjacentHTML('beforeend', '<span>)</span>');
+  row.appendChild(makeZone(3)); row.insertAdjacentHTML('beforeend', '<span>=</span>'); row.appendChild(makeZone(4)); row.appendChild(makeZone(5)); row.appendChild(makeZone(6));
+  body.appendChild(row);
+  if (!locked) {
+    const poolDiv = document.createElement('div'); poolDiv.className = 'dnd-pool';
+    q.pool.forEach(sym => poolDiv.appendChild(makeDraggableTile(sym, `<span style="font-size:1.15rem;padding:2px 8px;">${fmtSym(sym)}</span>`, state.pickedTile && state.pickedTile.key === sym,
+      (k) => { state.pickedTile = (state.pickedTile && state.pickedTile.key === k) ? null : { key: k }; renderQuestion(); })));
+    body.appendChild(poolDiv);
+  }
+}
+
+function renderDndCards(q, body, locked, chk) {
+  const cur = state.answers[q.id] || Array(q.slots.length).fill(null), usedSet = new Set(cur.filter(Boolean));
+  body.innerHTML = `<div class="dnd-hint">Přetáhni kartičky z nabídky do polí (nebo klikni na kartičku a pak na pole).</div>`;
+  const grid = document.createElement('div'); grid.className = 'card-grid-dnd';
+  q.slots.forEach((slot, i) => {
+    const box = document.createElement('div'); box.className = 'card-drop-box';
+    if (slot.fixedSvg) { const pic = document.createElement('div'); pic.innerHTML = slot.fixedSvg(); box.appendChild(pic); }
+    else { const t = document.createElement('div'); t.className = 'box-title'; t.textContent = slot.title; box.appendChild(t); }
+    const z = document.createElement('div'); z.className = 'drop-zone'; z.style.minWidth = '136px'; z.style.minHeight = slot.fixedSvg ? '44px' : '112px';
+    setupDropZone(z, cur[i], q.renderTile, locked, chk ? (cur[i] === slot.id) : null,
+      (key) => { const a = [...(state.answers[q.id] || Array(q.slots.length).fill(null))]; const p = a.indexOf(key); if (p !== -1) a[p] = null; a[i] = key; state.answers[q.id] = a; state.pickedTile = null; renderNav(); renderQuestion(); },
+      () => { const a = [...(state.answers[q.id] || Array(q.slots.length).fill(null))]; a[i] = null; state.answers[q.id] = a; renderNav(); renderQuestion(); }
+    );
+    box.appendChild(z); grid.appendChild(box);
+  });
+  body.appendChild(grid);
+  if (!locked) {
+    const poolDiv = document.createElement('div'); poolDiv.className = 'dnd-pool';
+    state.optionOrders[q.id].forEach(itemId => {
+      if (!usedSet.has(itemId)) poolDiv.appendChild(makeDraggableTile(itemId, q.renderTile(itemId), state.pickedTile && state.pickedTile.key === itemId,
+        (k) => { state.pickedTile = (state.pickedTile && state.pickedTile.key === k) ? null : { key: k }; renderQuestion(); }));
+    });
+    body.appendChild(poolDiv);
+  }
+}
+
+function renderDndBH(q, body, locked, chk) {
+  const cur = state.answers[q.id] || Array(q.slots.length).fill(null), usedSet = new Set(cur.filter(Boolean));
+  body.innerHTML = `<div class="dnd-hint">Přetáhni nebo naklikej pojmy do příslušných rámečků v grafu.</div>`;
+  const wrapOuter = document.createElement('div'); wrapOuter.style.textAlign = 'center'; wrapOuter.style.overflowX = 'auto';
+  const wrap = document.createElement('div'); wrap.className = 'diagram-wrap'; wrap.innerHTML = svgBHPermeabilityBase();
+  q.slots.forEach((slot, i) => {
+    const z = document.createElement('div'); z.className = 'drop-zone bh-overlay-zone'; z.style.left = slot.x + '%'; z.style.top = slot.y + '%';
+    setupDropZone(z, cur[i], (k) => k, locked, chk ? (cur[i] === slot.ans) : null,
+      (key) => { const a = [...(state.answers[q.id] || Array(q.slots.length).fill(null))]; const p = a.indexOf(key); if (p !== -1) a[p] = null; a[i] = key; state.answers[q.id] = a; state.pickedTile = null; renderNav(); renderQuestion(); },
+      () => { const a = [...(state.answers[q.id] || Array(q.slots.length).fill(null))]; a[i] = null; state.answers[q.id] = a; renderNav(); renderQuestion(); }
+    );
+    if (slot.color && !chk) z.style.borderLeft = `5px solid ${slot.color}`;
+    wrap.appendChild(z);
+  });
+  wrapOuter.appendChild(wrap); body.appendChild(wrapOuter);
+  if (!locked) {
+    const poolDiv = document.createElement('div'); poolDiv.className = 'dnd-pool';
+    state.optionOrders[q.id].forEach(lbl => {
+      if (!usedSet.has(lbl)) poolDiv.appendChild(makeDraggableTile(lbl, lbl, state.pickedTile && state.pickedTile.key === lbl,
+        (k) => { state.pickedTile = (state.pickedTile && state.pickedTile.key === k) ? null : { key: k }; renderQuestion(); }));
+    });
+    body.appendChild(poolDiv);
+  }
+}
+
+// ============================================================
+// VYHODNOCENÍ (vč. unikátnosti fill a penalizace multi)
+// ============================================================
+function evaluateFillFields(q, cur) {
+  const res = {};
+  const usedUnique = new Set();
+  let idx = 0;
+  q.parts.forEach(p => {
+    if (typeof p === 'string') return;
+    const val = cur[idx] || '';
+    if (p.kind === 'text') {
+      const nVal = normStr(val);
+      const matched = p.ans.some(a => normStr(a) === nVal);
+      if (matched && q.uniqueTexts) {
+        if (usedUnique.has(nVal)) res[idx] = false;
+        else { usedUnique.add(nVal); res[idx] = true; }
+      } else res[idx] = matched;
+    } else res[idx] = (val === p.ans);
+    idx++;
+  });
+  return res;
+}
+
+function evaluateQuestion(q) {
+  const a = state.answers[q.id];
+  if (q.type === 'mcq') {
+    const ok = a === q.ans;
+    return { ok, score: ok ? 1 : 0, msg: `Správná odpověď je: <strong>${q.options[q.ans]}</strong>` };
+  }
+  if (q.type === 'multi') {
+    const user = new Set(a || []), right = new Set(q.ans);
+    let hits = 0, wrongPicks = 0;
+    user.forEach(x => { if (right.has(x)) hits++; else wrongPicks++; });
+    const score = Math.max(0, (hits - wrongPicks) / right.size);
+    const ok = hits === right.size && wrongPicks === 0;
+    return { ok, score, msg: `Správné odpovědi (${Math.round(score*100)} %): <strong>${q.ans.map(i => q.options[i]).join('; ')}</strong>` };
+  }
+  if (q.type === 'fill') {
+    const cur = a || {}, evalMap = evaluateFillFields(q, cur);
+    const total = Object.keys(evalMap).length, good = Object.values(evalMap).filter(Boolean).length;
+    const expected = q.parts.filter(p => typeof p !== 'string').map(p => p.kind === 'text' ? p.ans[0] : p.ans);
+    return { ok: good === total, score: good / total, msg: `Správné doplnění (${good}/${total}): <strong>${expected.join(' | ')}</strong>` };
+  }
+  if (q.type === 'match') {
+    const cur = a || {}; let good = 0; q.pairs.forEach((p, i) => { if (cur[i] === p[1]) good++; });
+    return { ok: good === q.pairs.length, score: good / q.pairs.length, msg: `Správně ${good}/${q.pairs.length}. (${q.pairs.map(p => `${p[0]} → ${p[1]}`).join(', ')})` };
+  }
+  if (q.type === 'match-svg') {
+    const cur = a || {}; let good = 0; q.pairs.forEach((p, i) => { if (cur[i] === p.label) good++; });
+    return { ok: good === q.pairs.length, score: good / q.pairs.length, msg: `Správně ${good}/${q.pairs.length}. (${q.pairs.map((p,i)=>`${i+1}. ${p.label}`).join(', ')})` };
+  }
+  if (q.type === 'dnd-orbital') {
+    const cur = a || []; let good = 0; q.ans.forEach((x, i) => { if (cur[i] === x) good++; });
+    const readable = q.ans.map((id, i) => `${ORB_LABELS[i]}:${id.split('_')[0]}(${id.split('_')[1]==='w'?'bílá':id.split('_')[1]==='b'?'modrá':'šedá'})`).join(', ');
+    return { ok: good === q.ans.length, score: good / q.ans.length, msg: `Správně ${good}/9 polí. Pořadí: ${readable}` };
+  }
+  if (q.type === 'dnd-formula') {
+    const cur = a || []; let good = 0; q.ans.forEach((x, i) => { if (cur[i] === x) good++; });
+    return { ok: good === q.ans.length, score: good / q.ans.length, msg: `Správně ${good}/7. Vzorec: <strong>B = μ₀ (1 + χ_M) H = μ₀ μᵣ H</strong>` };
+  }
+  if (q.type === 'dnd-cards') {
+    const cur = a || []; let good = 0; q.slots.forEach((s, i) => { if (cur[i] === s.id) good++; });
+    return { ok: good === q.slots.length, score: good / q.slots.length, msg: `Správně ${good}/${q.slots.length} položek.` };
+  }
+  if (q.type === 'dnd-bh') {
+    const cur = a || []; let good = 0; q.slots.forEach((s, i) => { if (cur[i] === s.ans) good++; });
+return { ok: good === q.slots.length, score: good / q.slots.length, msg: `Správně ${good}/4. (Shora dolů: μr blížící se k μr vakua, μr maximální, μr diferenciální, μr počáteční)` };  }
+  return { ok: false, score: 0, msg: '' };
+}
+
+function checkCurrent() {
+  const q = state.deck[state.idx], res = evaluateQuestion(q);
+  state.checked[q.id] = res;
+  recordResult(q.id, res.ok);
+  saveStats(); renderNav(); renderQuestion();
+}
+
+function finishExam() {
+  if (state.timerHandle) clearInterval(state.timerHandle);
+  let totalScore = 0; const wrongInRun = [];
+  state.deck.forEach(q => {
+    const alreadyChecked = !!state.checked[q.id];
+    const res = state.checked[q.id] || evaluateQuestion(q);
+    state.checked[q.id] = res;
+    if (!alreadyChecked) recordResult(q.id, res.ok);
+    totalScore += res.score;
+    if (!res.ok) wrongInRun.push(q);
+  });
+  saveStats();
+
+  const maxPts = state.deck.length * 2, gotPts = (totalScore * 2).toFixed(2).replace('.', ',');
+  const pct = Math.round((totalScore / state.deck.length) * 100);
+  document.getElementById('quizScreen').classList.add('hidden');
+  document.getElementById('summaryScreen').classList.remove('hidden');
+  document.getElementById('sumPercent').textContent = `${pct} %`;
+  document.getElementById('sumPoints').textContent = `${gotPts} z možných ${maxPts},00 bodů (${wrongInRun.length} chybných/neúplných)`;
+  document.getElementById('btnRetryWrong').style.display = wrongInRun.length > 0 ? 'inline-flex' : 'none';
+  window._lastWrongDeck = wrongInRun;
+
+  const list = document.getElementById('summaryList'); list.innerHTML = '';
+  state.deck.forEach((q, i) => {
+    const res = state.checked[q.id], div = document.createElement('div');
+    div.className = 'choice-item ' + (res.ok ? 'correct-ans' : 'wrong-ans');
+    div.style.flexDirection = 'column'; div.style.cursor = 'pointer';
+    div.innerHTML = `<div style="display:flex;justify-content:space-between;width:100%;font-weight:700;"><span>${res.ok?'✅':'❌'} Úloha ${i+1}: ${q.q.slice(0,110)}${q.q.length>110?'...':''}</span><span>${(res.score*2).toFixed(2)} / 2,00 b</span></div><div style="font-size:0.88rem;margin-top:4px;">${res.msg}</div>`;
+    div.onclick = () => { document.getElementById('summaryScreen').classList.add('hidden'); document.getElementById('quizScreen').classList.remove('hidden'); state.idx = i; renderNav(); renderQuestion(); };
+    list.appendChild(div);
+  });
+}
+
+function retryCurrentWrong() { if (window._lastWrongDeck && window._lastWrongDeck.length > 0) startQuiz(shuffle(window._lastWrongDeck)); }
+
+// ============================================================
+// STUDIJNÍ PROHLÍŽEČ DATABÁZE
+// ============================================================
+function openBrowser() {
+  if (QUESTIONS.length === 0) { alert('Nejdříve vlož pole otázek (Část 2/2)!'); return; }
+  document.getElementById('homeScreen').classList.add('hidden');
+  document.getElementById('browserScreen').classList.remove('hidden');
+  document.getElementById('btnBackMenu').style.display = 'inline-flex';
+  renderBrowser();
+}
+
+function getSearchableText(q) {
+  if (q.type === 'mcq' || q.type === 'multi') return q.options.join(' ');
+  if (q.type === 'fill') return q.parts.map(p => typeof p === 'string' ? p.replace(/<[^>]+>/g, ' ') : (p.kind === 'text' ? p.ans.join(' ') : p.opts.join(' '))).join(' ');
+  if (q.type === 'match') return q.pairs.map(p => `${p[0]} ${p[1]}`).join(' ');
+  if (q.type === 'match-svg') return q.pairs.map(p => p.label).join(' ');
+  if (q.type === 'dnd-cards') return q.slots.map(s => `${s.title} ${s.id}`).join(' ');
+  if (q.type === 'dnd-bh') return q.slots.map(s => s.ans).join(' ');
+  if (q.type === 'dnd-formula') return 'B μ0 χM H μr ' + q.pool.join(' ');
+  return '';
+}
+
+function renderBrowserAnswerHtml(q) {
+  if (q.type === 'mcq' || q.type === 'multi') {
+    const rightSet = new Set(q.type === 'multi' ? q.ans : [q.ans]);
+    return `<div class="choices" style="margin-top:8px;">` + q.options.map((opt, i) => `
+      <div class="choice-item ${rightSet.has(i) ? 'correct-ans' : ''}" style="cursor:default;padding:7px 11px;font-size:0.92rem;">
+        <span><strong>${rightSet.has(i) ? '✅' : '○'} ${i + 1})</strong> ${opt}</span>
+      </div>
+    `).join('') + `</div>`;
+  }
+  if (q.type === 'fill') {
+    const body = q.parts.map(p => {
+      if (typeof p === 'string') return p;
+      if (p.kind === 'text') {
+        return `<span style="background:#dcfce7;border:1px solid #16a34a;border-radius:4px;padding:1px 7px;font-weight:700;color:#14532d;">${p.ans.join(' / ')}</span>`;
+      }
+      const others = p.opts.filter(o => o !== p.ans);
+      return `<span style="background:#dcfce7;border:1px solid #16a34a;border-radius:4px;padding:1px 7px;font-weight:700;color:#14532d;">${p.ans}</span>` +
+             (others.length ? ` <span style="color:#64748b;font-size:0.82em;">(ne: ${others.join(', ')})</span>` : '');
+    }).join('');
+    return `<div class="fill-body" style="margin-top:8px;line-height:2.05;font-size:0.95rem;">${body}</div>`;
+  }
+  if (q.type === 'match') {
+    const rows = q.pairs.map(([l, r]) => `
+      <div class="match-row" style="padding:7px 10px;">
+        <div style="font-weight:700;">${l}</div>
+        <div style="color:#14532d;font-weight:600;">→ ${r}</div>
+      </div>`).join('');
+    const extra = q.allChoices ? `<div style="font-size:0.83rem;color:#64748b;margin-top:6px;">Dostupné volby: ${q.allChoices.join(', ')}</div>` : '';
+    return `<div class="match-list" style="margin-top:8px;gap:6px;">${rows}</div>${extra}`;
+  }
+  if (q.type === 'match-svg') {
+    return `<div class="card-grid-dnd" style="margin-top:8px;">` + q.pairs.map(p => `
+      <div class="card-drop-box">
+        <div>${p.svg()}</div>
+        <div style="font-weight:700;font-size:0.86rem;color:#14532d;">${p.label}</div>
+      </div>`).join('') + `</div>`;
+  }
+  if (q.type === 'dnd-orbital') {
+    return `<div class="orbital-slots" style="margin-top:8px;">` + q.ans.map((id, i) => `
+      <div class="orbital-slot-wrap">
+        <div class="orbital-slot-label">${ORB_LABELS[i]}</div>
+        <div>${renderOrbTileSvg(id)}</div>
+      </div>`).join('') + `</div>`;
+  }
+  if (q.type === 'dnd-formula') {
+    return `<div class="browser-ans">
+      <strong>Vzorec:</strong> B = μ₀ (1 + χ<sub>M</sub>) H = μ₀ μᵣ H
+      <div style="font-size:0.84rem;color:#475569;margin-top:4px;">Nabídka symbolů: ${q.pool.map(fmtSym).join(', ')}</div>
+    </div>`;
+  }
+  if (q.type === 'dnd-cards') {
+    const cards = q.slots.map(s => `
+      <div class="card-drop-box">
+        ${s.fixedSvg ? `<div>${s.fixedSvg()}</div>` : ''}
+        <div class="box-title" style="min-height:auto;color:#14532d;">${s.title}</div>
+        <div>${q.renderTile(s.id)}</div>
+      </div>`).join('');
+    const distractors = (q.extraPool && q.extraPool.length)
+      ? `<div style="margin-top:8px;padding:8px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:6px;">
+           <div style="font-size:0.8rem;color:#64748b;margin-bottom:6px;font-weight:600;">Ostatní karty v nabídce (chytáky / jiná teplota):</div>
+           <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;">${q.extraPool.map(id => `<div>${q.renderTile(id)}</div>`).join('')}</div>
+         </div>` : '';
+    return `<div class="card-grid-dnd" style="margin-top:8px;">${cards}</div>${distractors}`;
+  }
+  if (q.type === 'dnd-bh') {
+    return `<div style="text-align:center;overflow-x:auto;margin-top:8px;">
+      <div class="diagram-wrap">
+        ${svgBHPermeabilityBase()}
+        ${q.slots.map(s => `<div class="drop-zone filled bh-overlay-zone" style="left:${s.x}%;top:${s.y}%;${s.color ? `border-left:5px solid ${s.color};` : ''}font-weight:700;cursor:default;">${s.ans}</div>`).join('')}
+      </div>
+    </div>`;
+  }
+  return '';
+}
+
+function renderBrowser() {
+  const term = normStr(document.getElementById('browserSearch').value);
+  const cat = document.getElementById('browserCat').value;
+  const list = document.getElementById('browserList');
+  const filtered = QUESTIONS.filter(q => {
+    if (cat !== 'ALL' && String(q.cat) !== cat) return false;
+    if (!term) return true;
+    return normStr(q.q + ' ' + getSearchableText(q) + ' ' + (q.note || '')).includes(term);
+  });
+  document.getElementById('browserCount').textContent = `Zobrazeno ${filtered.length} z ${QUESTIONS.length} otázek`;
+  list.innerHTML = filtered.map(q => `
+    <div class="browser-card">
+      <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+        <div style="display:flex;gap:6px;align-items:center;">
+          <span class="q-cat">${CAT_NAMES[q.cat]}</span>
+          ${q.type === 'multi' ? '<span class="q-multi-tag">Více odpovědí</span>' : ''}
+        </div>
+        <span class="q-num">ID #${q.id}</span>
+      </div>
+      <div style="font-weight:600;">${q.q}</div>
+      ${q.svg ? `<div class="q-figure" style="margin-top:8px;">${q.svg()}</div>` : ''}
+      ${renderBrowserAnswerHtml(q)}
+      ${q.note ? `<div class="note-box">⚠ ${q.note}</div>` : ''}
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// KLÁVESOVÉ ZKRATKY
+// ============================================================
+document.addEventListener('keydown', (e) => {
+  if (document.getElementById('quizScreen').classList.contains('hidden')) return;
+  const tag = (document.activeElement && document.activeElement.tagName) || '';
+  if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+  const q = state.deck[state.idx];
+  if (!q) return;
+  if (e.key === 'ArrowLeft') { e.preventDefault(); prevQ(); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); nextQ(); }
+  else if (e.key === 'Enter') {
+    e.preventDefault();
+    if (state.mode === 'instant' && !state.checked[q.id]) checkCurrent();
+    else nextQ();
+  } else if (/^[1-5]$/.test(e.key) && (q.type === 'mcq' || q.type === 'multi') && !state.checked[q.id]) {
+    const dispIdx = Number(e.key) - 1, order = state.optionOrders[q.id];
+    if (dispIdx < order.length) {
+      const origIdx = order[dispIdx];
+      if (q.type === 'mcq') state.answers[q.id] = origIdx;
+      else {
+        const set = new Set(state.answers[q.id] || []);
+        if (set.has(origIdx)) set.delete(origIdx); else set.add(origIdx);
+        state.answers[q.id] = [...set];
+      }
+      renderNav(); renderQuestion();
+    }
+  }
+});
+
+initCategoryDropdowns();
+updateHomeStats();
+</script>
+</body>
+</html>
